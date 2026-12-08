@@ -3,3 +3,9 @@ Thumbs.db
 *.log
 __pycache__/
 *.pyc
+
+# blender headless tooling (see tools/blender/setup_headless.sh)
+.venv/
+.stublibs/
+blockworld_frames/
+*.blend1

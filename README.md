@@ -32,6 +32,38 @@ See **[`tools/video/README.md`](tools/video/README.md)** for the scene timeline 
 
 ---
 
+## 🟩 BLOCK WORLD — أنيميشن 3D فـ Blender (فوكسل / ماينكرافت ستايل)
+
+A **24-second voxel short** rendered with **Blender** (Cycles), 9:16 vertical —
+and like everything else in this repo it is **generated 100 % from code**: no
+textures, no models, no imported assets, not even a sample in the soundtrack.
+
+▶ **[`video/blockworld-24s.mp4`](video/blockworld-24s.mp4)** · watch page
+[`video/blockworld.html`](video/blockworld.html) · scene
+[`video/blockworld.blend`](video/blockworld.blend)
+
+```
+sunrise + 3D title → the miner walks the meadow → stone staircase + diamond
+→ night, torches, a creeper … BOOM → dawn, logo card, fade to black
+```
+
+```bash
+# rebuild + render the whole thing (headless, no Blender install needed)
+./tools/blender/setup_headless.sh
+LD_LIBRARY_PATH=$PWD/.stublibs .venv/bin/python \
+    tools/blender/minecraft_anim.py --mp4 video/blockworld-24s.mp4 \
+    --res 432x768 --samples 10 --audio /tmp/bw.wav
+
+# …or open tools/blender/minecraft_anim.py in Blender → Scripting → Run Script
+#    then Render ▸ Render Animation (1080×1920, 48 spp already set)
+```
+
+See **[`tools/blender/README.md`](tools/blender/README.md)** — the shot list, every
+flag, how the voxel world / blocky rig / node materials / day-night curves are
+built, and the trick that lets `bpy` run on a bare Linux container.
+
+---
+
 ## 📱 Install on your phone — كأنها APK!
 
 The game is a full **PWA** (Progressive Web App): installable, fullscreen, **works offline**, its own icon — no APK file needed.
