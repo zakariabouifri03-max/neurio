@@ -70,9 +70,13 @@ jobs:
             exit 1
           }
           Write-Output "Using $iscc"
-          $out = & $iscc "installer\HyperDownloadPro.iss" 2>&1
+          foreach ($f in @("installer\HyperDownloadPro.iss", "dist\HyperDownloadPro.exe", "assets\app.ico")) {
+            Write-Output "check $f exists: $(Test-Path $f)"
+          }
+          $out = & $iscc "/V2" "installer\HyperDownloadPro.iss" 2>&1
           $out | ForEach-Object { Write-Output $_ }
           if ($LASTEXITCODE -ne 0) {
+            Write-Output "::error title=ISCC::exit code $LASTEXITCODE; output lines: $($out.Count)"
             $out | ForEach-Object { Write-Output "::error title=ISCC::$_" }
             exit 1
           }
