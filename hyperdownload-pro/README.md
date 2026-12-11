@@ -97,10 +97,15 @@ limiting, the overwrite confirmation flow, checksum verification and the optimis
 
 PyInstaller cannot cross-compile: build on Windows.
 
+Open PowerShell **inside the project folder** first (the folder that contains `scripts`, `hyperdownload` and `README.md`). The commands use relative paths, so running them from another folder such as `C:\Users\<you>` fails with "The argument ... does not exist".
+
 ```powershell
+cd path\to\neurio\hyperdownload-pro
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1            # tests + dist\HyperDownloadPro.exe
 powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Installer # also installer\Output\HyperDownloadPro-Setup-1.0.0.exe
 ```
+
+If you are at the repository root instead, use `-File hyperdownload-pro\scripts\build.ps1`.
 
 Or manually:
 
