@@ -1,5 +1,8 @@
 name: Build HyperDownload Pro (Windows)
 
+permissions:
+  contents: write
+
 on:
   workflow_dispatch:
   push:
@@ -31,3 +34,13 @@ jobs:
           name: HyperDownloadPro-windows
           path: hyperdownload-pro/dist/HyperDownloadPro.exe
           if-no-files-found: error
+      - name: Publish to rolling release
+        if: github.ref == 'refs/heads/arena/d052493d-neurio'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          gh release view hyperdownload-latest >/dev/null 2>&1 || gh release create hyperdownload-latest \
+            --target "$GITHUB_SHA" --title "HyperDownload Pro (latest Windows build)" \
+            --notes "Windows EXE built by GitHub Actions from hyperdownload-pro/ after tests passed. Unsigned: SmartScreen may warn on first run."
+          gh release upload hyperdownload-latest hyperdownload-pro/dist/HyperDownloadPro.exe --clobber
