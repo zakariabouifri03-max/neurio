@@ -54,8 +54,9 @@ jobs:
           Copy-Item dist\HyperDownloadPro.exe portable\HyperDownloadPro\
           Copy-Item README.md portable\HyperDownloadPro\
           Compress-Archive -Path portable\HyperDownloadPro -DestinationPath dist\HyperDownloadPro-portable.zip -Force
-      - name: Build installer (Inno Setup)
+      - name: Build installer (Inno Setup, best effort)
         shell: pwsh
+        continue-on-error: true
         run: |
           choco install innosetup -y --no-progress
           Write-Output "choco exit code: $LASTEXITCODE"
@@ -100,5 +101,9 @@ jobs:
           gh release view hyperdownload-latest >/dev/null 2>&1 || gh release create hyperdownload-latest \
             --target "$GITHUB_SHA" --title "HyperDownload Pro (latest Windows build)" \
             --notes "Windows EXE built by GitHub Actions from hyperdownload-pro/ after tests passed. Unsigned: SmartScreen may warn on first run."
-          gh release upload hyperdownload-latest dist/HyperDownloadPro.exe \
-            dist/HyperDownloadPro-portable.zip installer/Output/HyperDownloadPro-Setup-*.exe --clobber
+          FILES="dist/HyperDownloadPro.exe dist/HyperDownloadPro-portable.zip"
+          for f in installer/Output/HyperDownloadPro-Setup-*.exe; do
+            [ -f "$f" ] && FILES="$FILES $f"
+          done
+          echo "Uploading: $FILES"
+          gh release upload hyperdownload-latest $FILES --clobber
