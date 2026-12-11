@@ -10,7 +10,7 @@ from hyperdownload.ui.icons import icon
 from hyperdownload.ui.pages.base import PageBase, make_header
 from hyperdownload.ui.theme import COLORS
 from hyperdownload.ui.widgets import Card, SpeedGraph, StatCard
-from hyperdownload.util import fmt_bytes, fmt_speed
+from hyperdownload.util import fmt_bytes, fmt_speed, fmt_duration
 
 
 class DashboardPage(PageBase):
@@ -45,6 +45,16 @@ class DashboardPage(PageBase):
         for col, card in enumerate((self.cpu_card, self.ram_card, self.net_card)):
             row2.addWidget(card, 0, col)
         self.body.addLayout(row2)
+
+        row3 = QGridLayout()
+        row3.setSpacing(16)
+        self.eta_card = StatCard("Remaining time", "history", COLORS["accent_hi"])
+        self.peak_card = StatCard("Peak speed", "speed", COLORS["accent"])
+        self.disk_card = StatCard("Disk free", "folder", COLORS["warning"])
+        self.conn_card = StatCard("Connections per file", "priority", COLORS["accent2"])
+        for col, card in enumerate((self.eta_card, self.peak_card, self.disk_card, self.conn_card)):
+            row3.addWidget(card, 0, col)
+        self.body.addLayout(row3)
 
         graph_card = Card()
         graph_layout = QVBoxLayout(graph_card)
@@ -89,6 +99,21 @@ class DashboardPage(PageBase):
         self.net_card.set_value(fmt_speed(s["net_rate"]), "All network interfaces")
         self.graph.push(s["speed"] / MIB)
         peak = max(s["history"]) if s["history"] else 0.0
+        self.peak_card.set_value(fmt_speed(peak), "Highest in the last two minutes")
+        eta = s.get("eta")
+        self.eta_card.set_value(fmt_duration(eta) if eta is not None else "—",
+                                f"{fmt_bytes(s.get('remaining') or 0)} left in active files")
+        if s.get("disk_free") is not None:
+            self.disk_card.set_value(fmt_bytes(s["disk_free"]),
+                                     f"of {fmt_bytes(s['disk_total'])} on the download drive")
+        else:
+            self.disk_card.set_value("—", "Download folder not available")
+        details = s.get("details", [])
+        if details:
+            self.conn_card.set_value(", ".join(str(d["connections"]) for d in details),
+                                     f"{len(details)} downloading now")
+        else:
+            self.conn_card.set_value("—", "No downloads running")
         self.graph_note.setText(f"Peak {peak / MIB:.2f} MB/s · now {s['speed'] / MIB:.2f} MB/s")
 
     def _refresh_recent(self) -> None:

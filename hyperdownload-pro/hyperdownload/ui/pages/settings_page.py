@@ -8,7 +8,8 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFormLayout, QHBoxLayout, QLabel,
                                QLineEdit, QPushButton, QSpinBox, QWidget, QVBoxLayout)
 
-from hyperdownload.config import (APP_NAME, APP_VERSION, MAX_CONNECTIONS_LIMIT, MAX_SIMULTANEOUS_LIMIT,
+from hyperdownload import startup
+from hyperdownload.config import (APP_NAME, APP_VERSION, AUTO, MAX_SIMULTANEOUS_LIMIT,
                                   SPLIT_CHOICES, Settings, data_dir)
 from hyperdownload.ui.icons import icon
 from hyperdownload.ui.pages.base import PageBase, make_header
@@ -64,13 +65,15 @@ class SettingsPage(PageBase):
         form.addRow("Default folder", folder_row)
 
         self.segments = QComboBox()
+        self.segments.addItem("Auto (best for the network)", AUTO)
         for count in SPLIT_CHOICES:
             self.segments.addItem(f"{count} segments", count)
         form.addRow("Default split", self.segments)
 
-        self.connections = QSpinBox()
-        self.connections.setRange(1, MAX_CONNECTIONS_LIMIT)
-        self.connections.setSuffix(" per download")
+        self.connections = QComboBox()
+        self.connections.addItem("Auto (A/B/C network profile)", AUTO)
+        for count in SPLIT_CHOICES:
+            self.connections.addItem(f"{count} connection{'s' if count > 1 else ''} per download", count)
         form.addRow("Connections", self.connections)
 
         self.simultaneous = QSpinBox()
@@ -100,12 +103,19 @@ class SettingsPage(PageBase):
         limit_row.addStretch(1)
         form.addRow("Speed limit", limit_row)
 
-        self.auto = QCheckBox("Automatically adjust the number of connections to measured speed")
-        form.addRow("Connection optimisation", self.auto)
+        self.performance = QComboBox()
+        self.performance.addItem("Maximum (use the full profile limit)", "maximum")
+        self.performance.addItem("Balanced (at most 8 connections in Auto)", "balanced")
+        form.addRow("Performance mode", self.performance)
+
+        self.auto = QCheckBox("Smart Boost: measure throughput and adjust connections up or down")
+        form.addRow("Smart Boost", self.auto)
         self.body.addWidget(card)
 
         # ---- reliability
         card, form = _section("Reliability")
+        self.auto_resume = QCheckBox("Resume downloads that were interrupted when the app closed")
+        form.addRow("Auto resume", self.auto_resume)
         self.retries = QSpinBox()
         self.retries.setRange(0, 20)
         self.retries.setSuffix(" retries per connection")
@@ -117,7 +127,18 @@ class SettingsPage(PageBase):
         self.body.addWidget(card)
 
         # ---- application
-        card, form = _section("Application")
+        card, form = _section("Application", "Theme changes take effect the next time you start the app.")
+        self.start_windows = QCheckBox("Start HyperDownload Pro when I sign in to Windows")
+        self.start_windows.setEnabled(startup.supported())
+        if not startup.supported():
+            self.start_windows.setToolTip("Available on Windows only.")
+        form.addRow("Startup", self.start_windows)
+        self.theme = QComboBox()
+        self.theme.addItem("Navy (default)", "navy")
+        self.theme.addItem("Black", "black")
+        form.addRow("Theme", self.theme)
+        self.notify = QCheckBox("Show a notification when a download finishes or fails")
+        form.addRow("Notifications", self.notify)
         self.data_path = QLabel(str(data_dir()))
         self.data_path.setObjectName("hint")
         self.data_path.setTextInteractionFlags(Qt.TextSelectableByMouse)
@@ -130,7 +151,7 @@ class SettingsPage(PageBase):
         restore.clicked.connect(self._restore_defaults)
         form.addRow("Data folder", self.data_path)
         form.addRow("", open_data)
-        form.addRow("About", QLabel(f"{APP_NAME} {APP_VERSION} · Windows 10 / 11"))
+        form.addRow("Version", QLabel(f"{APP_NAME} {APP_VERSION} · Windows 10 / 11"))
         form.addRow("", restore)
         self.body.addWidget(card)
         self.body.addStretch(1)
@@ -141,8 +162,8 @@ class SettingsPage(PageBase):
     def _load(self) -> None:
         s = self.controller.settings
         self.folder.setText(s.download_dir)
-        self.segments.setCurrentIndex(max(0, SPLIT_CHOICES.index(s.default_segments)))
-        self.connections.setValue(s.max_connections)
+        self.segments.setCurrentIndex(max(0, self.segments.findData(s.default_segments)))
+        self.connections.setCurrentIndex(max(0, self.connections.findData(s.max_connections)))
         self.simultaneous.setValue(s.max_simultaneous)
         self.conflict.setCurrentIndex(max(0, self.conflict.findData(s.conflict_policy)))
         if s.speed_limit_kbps and s.speed_limit_kbps % 1024 == 0 and s.speed_limit_kbps >= 1024:
@@ -151,7 +172,12 @@ class SettingsPage(PageBase):
         else:
             self.limit_unit.setCurrentIndex(0)
             self.limit.setValue(s.speed_limit_kbps)
+        self.performance.setCurrentIndex(max(0, self.performance.findData(s.performance_mode)))
         self.auto.setChecked(s.auto_optimize)
+        self.auto_resume.setChecked(s.auto_resume)
+        self.start_windows.setChecked(startup.is_enabled() if startup.supported() else s.start_with_windows)
+        self.theme.setCurrentIndex(max(0, self.theme.findData(s.theme)))
+        self.notify.setChecked(s.notifications)
         self.retries.setValue(s.retries)
         self.timeout.setValue(s.timeout_s)
 
@@ -160,13 +186,18 @@ class SettingsPage(PageBase):
         return Settings(
             download_dir=self.folder.text().strip(),
             default_segments=int(self.segments.currentData()),
-            max_connections=self.connections.value(),
+            max_connections=int(self.connections.currentData()),
             max_simultaneous=self.simultaneous.value(),
             speed_limit_kbps=self.limit.value() * multiplier,
             retries=self.retries.value(),
             timeout_s=self.timeout.value(),
             auto_optimize=self.auto.isChecked(),
             conflict_policy=str(self.conflict.currentData()),
+            performance_mode=str(self.performance.currentData()),
+            auto_resume=self.auto_resume.isChecked(),
+            start_with_windows=self.start_windows.isChecked(),
+            theme=str(self.theme.currentData()),
+            notifications=self.notify.isChecked(),
         ).normalized()
 
     def _browse(self) -> None:
@@ -182,11 +213,16 @@ class SettingsPage(PageBase):
             except OSError as exc:
                 self.controller.message.emit("error", f"Cannot use that folder: {exc}")
                 return
+        if startup.supported() and settings.start_with_windows != startup.is_enabled():
+            if not startup.set_enabled(settings.start_with_windows):
+                self.controller.message.emit("error", "Could not change the Windows startup setting.")
         self.controller.apply_settings(settings)
         self.controller.message.emit("success", "Settings saved.")
 
     def _restore_defaults(self) -> None:
         defaults = Settings().normalized()
+        if startup.supported():
+            startup.set_enabled(defaults.start_with_windows)
         self.controller.apply_settings(defaults)
         self._load()
         self.controller.message.emit("info", "Defaults restored.")

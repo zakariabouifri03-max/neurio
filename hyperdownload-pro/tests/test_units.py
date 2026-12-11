@@ -120,7 +120,8 @@ def test_store_roundtrip(tmp_path):
 def test_settings_normalisation():
     s = Settings.from_dict({"default_segments": 5, "max_connections": 999, "max_simultaneous": 0,
                             "conflict_policy": "nonsense", "unknown": 1})
-    assert s.default_segments == 16 and s.max_connections == 32 and s.max_simultaneous == 1
+    # invalid counts snap to the connection ladder (rounding down); AUTO stays AUTO
+    assert s.default_segments == 4 and s.max_connections == 64 and s.max_simultaneous == 1
     assert s.conflict_policy == "ask"
 
 

@@ -56,11 +56,15 @@ def main(argv: list[str] | None = None) -> int:
 
     from hyperdownload.ui.main_window import MainWindow, apply_dark_title_bar
     from hyperdownload.ui.controller import DownloadController
-    from hyperdownload.ui.theme import apply_theme
+    from hyperdownload.ui.icons import logo_pixmap
+    from hyperdownload.ui.theme import apply_theme, set_palette
+    from PySide6.QtGui import QIcon
 
-    apply_theme(app)
     store = Store(data_dir() / "hyperdownload.db")
     settings = Settings.from_dict(store.kv_get("settings", None))
+    set_palette(settings.theme)
+    apply_theme(app)
+    app.setWindowIcon(QIcon(logo_pixmap(64)))
     controller = DownloadController(store, settings)
     window = MainWindow(controller)
     window.show()

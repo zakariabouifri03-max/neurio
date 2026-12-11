@@ -14,7 +14,10 @@ from hyperdownload.models import Status
 from hyperdownload.ui.icons import icon, logo_pixmap
 from hyperdownload.ui.pages.add_page import AddPage
 from hyperdownload.ui.pages.dashboard import DashboardPage
+from hyperdownload.ui.notifier import Notifier
+from hyperdownload.ui.pages.about import AboutPage
 from hyperdownload.ui.pages.history_page import HistoryPage
+from hyperdownload.ui.pages.performance import PerformancePage
 from hyperdownload.ui.pages.settings_page import SettingsPage
 from hyperdownload.ui.pages.transfers import ActivePage, CompletedPage
 from hyperdownload.ui.theme import COLORS
@@ -26,7 +29,9 @@ NAV = [
     ("active", "Active Downloads", "active"),
     ("completed", "Completed", "completed"),
     ("history", "Download History", "history"),
+    ("performance", "Performance", "cpu"),
     ("settings", "Settings", "settings"),
+    ("about", "About", "shield"),
 ]
 
 
@@ -55,7 +60,9 @@ class MainWindow(QMainWindow):
             "active": ActivePage(controller),
             "completed": CompletedPage(controller),
             "history": HistoryPage(controller),
+            "performance": PerformancePage(controller),
             "settings": SettingsPage(controller),
+            "about": AboutPage(),
         }
         for page in self.pages.values():
             self.stack.addWidget(page)
@@ -70,6 +77,8 @@ class MainWindow(QMainWindow):
         self.statusBar().addPermanentWidget(self.speed_label)
         self.statusBar().showMessage("Ready", 3000)
 
+        self.notifier = Notifier(self, self.windowIcon(), lambda: controller.settings.notifications)
+        controller.finished_notice.connect(self._notify)
         controller.message.connect(self._show_message)
         controller.conflict.connect(self._ask_conflict)
         controller.stats.connect(self._on_stats)
@@ -161,6 +170,9 @@ class MainWindow(QMainWindow):
 
     def _on_stats(self, stats: dict) -> None:
         self.speed_label.setText(f"↓ {fmt_speed(stats['speed'])}")
+
+    def _notify(self, title: str, text: str, error: bool) -> None:
+        self.notifier.notify(title, text, error)
 
     def _show_message(self, level: str, text: str) -> None:
         self.statusBar().showMessage(text, 8000 if level != "error" else 15000)

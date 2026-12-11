@@ -71,6 +71,7 @@ class EngineService:
         self.limiter.set_rate(settings.speed_limit_kbps * 1024)
         self._settings = JobSettings(
             max_connections=settings.max_connections,
+            performance_mode=settings.performance_mode,
             auto_optimize=settings.auto_optimize,
             retries=settings.retries,
             timeout_s=float(settings.timeout_s),
@@ -97,6 +98,7 @@ class EngineService:
     def start_job(self, rec: Download) -> None:
         cfg = JobSettings(
             max_connections=rec.max_connections,
+            performance_mode=self._settings.performance_mode,
             auto_optimize=self._settings.auto_optimize,
             retries=self._settings.retries,
             timeout_s=self._settings.timeout_s,
@@ -140,6 +142,16 @@ class EngineService:
 
     def cancel(self, rid: int) -> bool:
         return self._stop(rid, "cancel")
+
+    def job_details(self, rid: int) -> Optional[dict]:
+        """Live engine state for one running download (thread-safe snapshot)."""
+        with self._lock:
+            entry = self._jobs.get(rid)
+        if entry is None:
+            return None
+        job = entry[1]
+        return {"profile": job.profile.value, "ceiling": job.ceiling(),
+                "connections": job.rec.connections, "latency": job._latency}
 
     def is_running(self, rid: int) -> bool:
         with self._lock:

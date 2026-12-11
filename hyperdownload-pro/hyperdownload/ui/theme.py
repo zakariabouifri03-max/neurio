@@ -4,6 +4,18 @@ from __future__ import annotations
 from PySide6.QtGui import QColor, QFont, QPalette
 from PySide6.QtWidgets import QApplication
 
+# Palettes. `set_palette` swaps values in place before any widget is built.
+PALETTES = {
+    "navy": {
+        "bg": "#0C0F16", "sidebar": "#10141E", "card": "#161B27", "card_hi": "#1D2331",
+        "input": "#111521", "border": "#262D3E",
+    },
+    "black": {
+        "bg": "#000000", "sidebar": "#070707", "card": "#101010", "card_hi": "#171717",
+        "input": "#0A0A0A", "border": "#262626",
+    },
+}
+
 COLORS = {
     "bg": "#0C0F16",
     "sidebar": "#10141E",
@@ -21,6 +33,10 @@ COLORS = {
     "danger": "#EF4444",
     "info": "#38BDF8",
 }
+
+def set_palette(name: str) -> None:
+    COLORS.update(PALETTES.get(name, PALETTES["navy"]))
+
 
 STATUS_COLORS = {
     "queued": "#8A93A8",

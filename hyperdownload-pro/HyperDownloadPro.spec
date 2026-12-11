@@ -33,6 +33,6 @@ exe = EXE(
     upx=False,
     console=False,
     disable_windowed_traceback=False,
-    icon=None,
+    icon=os.path.join(ROOT, "assets", "app.ico"),
     version=None,
 )

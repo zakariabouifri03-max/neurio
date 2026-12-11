@@ -55,7 +55,7 @@ def test_probe_detects_range_support_and_size(server, env):
     assert make_ssl_context() is not None
 
 
-@pytest.mark.parametrize("segments", [8, 16, 32])
+@pytest.mark.parametrize("segments", [1, 2, 4, 8, 16, 32, 64])
 def test_parallel_segmented_download_is_byte_exact(server, env, segments):
     rec = env.add(server.url(f"/range/{SIZE}"), segments=segments, connections=8,
                   filename=f"seg{segments}.bin")
@@ -68,6 +68,16 @@ def test_parallel_segmented_download_is_byte_exact(server, env, segments):
     assert done.supports_range is True
     # the file was really fetched in parallel ranges, not one stream
     assert len(server.range_requests(f"/range/{SIZE}")) >= min(segments, SIZE // (256 * 1024))
+
+
+def test_auto_mode_picks_connections_and_stays_byte_exact(server, env):
+    from hyperdownload.config import AUTO, AUTO_SEGMENTS
+    rec = env.add(server.url(f"/range/{SIZE}"), segments=AUTO_SEGMENTS, connections=AUTO,
+                  filename="auto.bin")
+    done = env.run(rec)
+    assert done.status == Status.COMPLETED, done.error
+    assert hashlib.sha256(read(done.final_path)).hexdigest() == digest(SIZE)
+    assert len(server.range_requests(f"/range/{SIZE}")) >= 2
 
 
 def test_no_range_server_uses_single_connection(server, env):
@@ -284,16 +294,16 @@ def test_auto_optimizer_backs_off_on_errors(env):
     job._target = 4
     job._error_events = 1
     job._optimize(1_000_000, now=100.0)
-    assert job._target == 3
+    assert job._target == 2  # steps down the 1-2-4-8-... ladder
     # steady growth: connection count goes up while throughput improves by more than 10%
     job._frozen_until = 0
     job._best = 0
     job._target = 2
     job._optimize(1_000_000, now=200.0)
     job._optimize(1_500_000, now=201.0)
-    assert job._target == 4
+    assert job._target == 8  # ladder: 2 -> 4 -> 8
     # a clear drop backs off and freezes changes for a while
     job._optimize(900_000, now=202.0)
-    assert job._target == 3
+    assert job._target == 4  # one ladder step down from 8
     job._optimize(5_000_000, now=203.0)
-    assert job._target == 3  # frozen
+    assert job._target == 4  # frozen

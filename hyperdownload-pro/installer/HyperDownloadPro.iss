@@ -10,6 +10,7 @@ AppVersion={#MyAppVersion}
 AppPublisher=HyperDownload
 DefaultDirName={autopf}\HyperDownloadPro
 DefaultGroupName={#MyAppName}
+SetupIconFile=..\assets\app.ico
 OutputDir=Output
 OutputBaseFilename=HyperDownloadPro-Setup-{#MyAppVersion}
 Compression=lzma2

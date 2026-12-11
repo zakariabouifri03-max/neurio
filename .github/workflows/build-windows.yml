@@ -28,11 +28,32 @@ jobs:
         run: python -m pytest -q tests
       - name: Build EXE
         run: python -m PyInstaller --noconfirm --clean HyperDownloadPro.spec
-      - name: Upload EXE
+      - name: Test the packaged EXE (engine self-test, no GUI)
+        run: |
+          .\dist\HyperDownloadPro.exe --self-test --report dist\selftest-report.txt
+          Get-Content dist\selftest-report.txt
+      - name: Build portable ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path portable\HyperDownloadPro | Out-Null
+          Copy-Item dist\HyperDownloadPro.exe portable\HyperDownloadPro\
+          Copy-Item README.md portable\HyperDownloadPro\
+          Compress-Archive -Path portable\HyperDownloadPro -DestinationPath dist\HyperDownloadPro-portable.zip -Force
+      - name: Build installer (Inno Setup)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found" }
+          & $iscc installer\HyperDownloadPro.iss
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: HyperDownloadPro-windows
-          path: hyperdownload-pro/dist/HyperDownloadPro.exe
+          path: |
+            hyperdownload-pro/dist/HyperDownloadPro.exe
+            hyperdownload-pro/dist/HyperDownloadPro-portable.zip
+            hyperdownload-pro/installer/Output/HyperDownloadPro-Setup-*.exe
           if-no-files-found: error
       - name: Publish to rolling release
         if: github.ref == 'refs/heads/arena/d052493d-neurio'
@@ -43,4 +64,5 @@ jobs:
           gh release view hyperdownload-latest >/dev/null 2>&1 || gh release create hyperdownload-latest \
             --target "$GITHUB_SHA" --title "HyperDownload Pro (latest Windows build)" \
             --notes "Windows EXE built by GitHub Actions from hyperdownload-pro/ after tests passed. Unsigned: SmartScreen may warn on first run."
-          gh release upload hyperdownload-latest dist/HyperDownloadPro.exe --clobber
+          gh release upload hyperdownload-latest dist/HyperDownloadPro.exe \
+            dist/HyperDownloadPro-portable.zip installer/Output/HyperDownloadPro-Setup-*.exe --clobber

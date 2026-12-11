@@ -11,6 +11,7 @@ import argparse
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,6 +37,12 @@ def main() -> int:
         print("EXE was not produced", file=sys.stderr)
         return 1
     print(f"\nBuilt {exe} ({exe.stat().st_size / 1_048_576:.1f} MB)")
+    run([str(exe), "--self-test"])  # the packaged engine must pass its own end-to-end check
+    portable = DIST / "HyperDownloadPro-portable.zip"
+    with zipfile.ZipFile(portable, "w", zipfile.ZIP_DEFLATED) as zf:
+        zf.write(exe, "HyperDownloadPro/HyperDownloadPro.exe")
+        zf.write(ROOT / "README.md", "HyperDownloadPro/README.md")
+    print(f"Portable package: {portable}")
 
     if args.installer:
         iscc = shutil.which("iscc") or shutil.which("ISCC")

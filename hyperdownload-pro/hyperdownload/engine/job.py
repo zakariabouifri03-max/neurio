@@ -18,17 +18,20 @@ import random
 import re
 import ssl
 import time
+from collections import deque
 from dataclasses import dataclass
 from typing import Any, Awaitable, Callable, Optional
 
 import aiohttp
 
-from hyperdownload.config import CHUNK_SIZE, PART_SUFFIX, USER_AGENT
+from hyperdownload.config import AUTO, CHUNK_SIZE, MAX_CONNECTIONS_LIMIT, PART_SUFFIX, USER_AGENT
 from hyperdownload.db import Store
 from hyperdownload.engine.errors import (FatalError, RangeNotSupported, RemoteChanged,
                                          RetryableError, UserStop)
 from hyperdownload.engine.limiter import RateLimiter, TrafficCounter
 from hyperdownload.engine.probe import ProbeResult, probe, raise_for_status
+from hyperdownload.engine.profiles import (PROFILE_SPECS, NetworkProfile, auto_ceiling, classify,
+                                           step_connections)
 from hyperdownload.engine.segments import Segment, plan_segments
 from hyperdownload.models import Download, Status
 from hyperdownload.util import sha256_file, unique_path
@@ -40,7 +43,8 @@ NotifyFn = Callable[[str, int], None]   # (event name, download id); called on t
 
 @dataclass
 class JobSettings:
-    max_connections: int = 8
+    max_connections: int = AUTO          # AUTO (0) or a fixed count from the connection ladder
+    performance_mode: str = "maximum"
     auto_optimize: bool = True
     retries: int = 5
     timeout_s: float = 30.0
@@ -80,6 +84,9 @@ class DownloadJob:
         self._frozen_until = 0.0
         self._sample_time = 0.0
         self._started = 0.0
+        self.profile: NetworkProfile = NetworkProfile.NORMAL
+        self._error_times: deque[float] = deque(maxlen=64)   # monotonic times of recent errors
+        self._latency: Optional[float] = None                # smoothed time to response headers
 
     # ------------------------------------------------------------------ entry
     def resolve_conflict(self, choice: str) -> None:
@@ -93,7 +100,7 @@ class DownloadJob:
         rec = self.rec
         self._timeout = aiohttp.ClientTimeout(total=None, sock_connect=self.cfg.timeout_s,
                                               sock_read=self.cfg.timeout_s)
-        connector_kwargs: dict[str, Any] = {"limit": self.cfg.max_connections + 4}
+        connector_kwargs: dict[str, Any] = {"limit": MAX_CONNECTIONS_LIMIT + 4}
         if self.cfg.ssl_context is not None:
             connector_kwargs["ssl"] = self.cfg.ssl_context
         try:
@@ -154,10 +161,28 @@ class DownloadJob:
             finally:
                 self._fh = None
 
+    def ceiling(self) -> int:
+        """Highest connection count this job may use right now."""
+        if self.cfg.max_connections != AUTO:
+            return self.cfg.max_connections
+        return auto_ceiling(self.profile, self.cfg.performance_mode)
+
+    def _note_error(self) -> None:
+        self._error_events += 1
+        self._error_times.append(time.monotonic())
+
+    def _note_latency(self, seconds: float) -> None:
+        self._latency = seconds if self._latency is None else 0.8 * self._latency + 0.2 * seconds
+
     def _backoff(self, attempt: int, retry_after: float | None) -> float:
+        # Retry delays follow the network profile: slow links back off longer.
+        spec = PROFILE_SPECS[self.profile]
+        scale_base = spec.retry_base_s / PROFILE_SPECS[NetworkProfile.NORMAL].retry_base_s
+        scale_max = spec.retry_max_s / PROFILE_SPECS[NetworkProfile.NORMAL].retry_max_s
         if retry_after is not None:
-            return min(retry_after, self.cfg.backoff_max * 3)
-        base = min(self.cfg.backoff_max, self.cfg.backoff_base * (2 ** (attempt - 1)))
+            return min(retry_after, self.cfg.backoff_max * 3 * scale_max)
+        cap = self.cfg.backoff_max * scale_max
+        base = min(cap, self.cfg.backoff_base * scale_base * (2 ** (attempt - 1)))
         return base * random.uniform(0.8, 1.2)
 
     async def _with_retries(self, label: str, factory: Callable[[], Awaitable[Any]]) -> Any:
@@ -167,7 +192,7 @@ class DownloadJob:
                 return await factory()
             except (RetryableError, aiohttp.ClientError, asyncio.TimeoutError) as exc:
                 attempt += 1
-                self._error_events += 1
+                self._note_error()
                 if attempt > self.cfg.retries:
                     raise FatalError(f"{label} failed after {self.cfg.retries} retries: {exc}") from exc
                 self.rec.error = f"{label}: connection problem, retry {attempt}/{self.cfg.retries}"
@@ -259,8 +284,8 @@ class DownloadJob:
             return
         self._set_status(Status.DOWNLOADING)
         if self.range_mode:
-            self._target = min(4, self.cfg.max_connections) if self.cfg.auto_optimize \
-                else self.cfg.max_connections
+            ceiling = self.ceiling()
+            self._target = min(4, ceiling) if self.cfg.auto_optimize else ceiling
         else:
             self._target = 1
         while True:
@@ -355,7 +380,7 @@ class DownloadJob:
                 return
             except (RetryableError, aiohttp.ClientError, asyncio.TimeoutError) as exc:
                 attempt += 1
-                self._error_events += 1
+                self._note_error()
                 if attempt > self.cfg.retries:
                     raise FatalError(
                         f"Segment {seg.index + 1} failed after {self.cfg.retries} retries: {exc}") from exc
@@ -376,7 +401,9 @@ class DownloadJob:
         headers = {}
         if self.range_mode:
             headers["Range"] = f"bytes={seg.position}-{seg.end}"
+        requested = time.monotonic()
         async with self._session.get(self.rec.url, headers=headers, allow_redirects=True) as resp:
+            self._note_latency(time.monotonic() - requested)
             status = resp.status
             if self.range_mode and status == 416:
                 raise RemoteChanged("The server rejected the byte range; the file may have changed. "
@@ -438,6 +465,11 @@ class DownloadJob:
         rec.connections = sum(1 for s in self.segments if s.active)
         if inst > 0 and rec.error and rec.status == Status.DOWNLOADING:
             rec.error = ""
+        recent_errors = sum(1 for t in self._error_times if now - t <= 60)
+        profile = classify(inst, recent_errors, self._latency)
+        if profile != self.profile:
+            log.info("Download %s: network profile %s -> %s", rec.id, self.profile.value, profile.value)
+            self.profile = profile
         if self.cfg.auto_optimize:
             self._optimize(inst, now)
         self._apply_target()
@@ -449,20 +481,23 @@ class DownloadJob:
         improves by more than 10%, and shrinks when it falls below 85% of the best seen.
         Changes are followed by a 20 s pause so the measurement can settle.
         """
+        ceiling = self.ceiling()
+        if self._target > ceiling:            # e.g. the network profile dropped to slow
+            self._target = ceiling
         if self._error_events:
             self._error_events = 0
-            self._target = max(1, self._target - 1)
+            self._target = step_connections(self._target, -1, ceiling)
             self._best = inst
             self._frozen_until = now + 20
             return
         if now < self._frozen_until or inst <= 0:
             return
-        cap = min(self.cfg.max_connections, self._unfinished())
+        cap = min(ceiling, self._unfinished())
         if self._target < cap and (self._best == 0 or inst > self._best * 1.10):
             self._best = max(self._best, inst)
-            self._target += 1
+            self._target = step_connections(self._target, +1, cap)
         elif self._target > 1 and self._best and inst < self._best * 0.85:
-            self._target -= 1
+            self._target = step_connections(self._target, -1, ceiling)
             self._best = inst
             self._frozen_until = now + 20
 

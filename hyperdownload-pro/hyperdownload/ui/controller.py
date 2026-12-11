@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import logging
 import os
+import shutil
 import time
 from collections import deque
 from typing import Optional
 
 from PySide6.QtCore import QObject, QTimer, Signal
 
-from hyperdownload.config import PART_SUFFIX, Settings
+from hyperdownload.config import AUTO_SEGMENTS, PART_SUFFIX, Settings
 from hyperdownload.db import Store
 from hyperdownload.engine.service import EngineService
 from hyperdownload.models import Download, Priority, Status
@@ -37,6 +38,7 @@ class DownloadController(QObject):
     message = Signal(str, str)         # (level: info|success|warn|error, text)
     conflict = Signal(int)             # a download needs a file-name decision
     stats = Signal(dict)               # emitted once per second
+    finished_notice = Signal(str, str, bool)   # (title, text, is_error) for tray notifications
 
     def __init__(self, store: Store, settings: Settings, parent: QObject | None = None):
         super().__init__(parent)
@@ -72,9 +74,11 @@ class DownloadController(QObject):
     def _load(self) -> None:
         for rec in self.store.all():
             if rec.status in _INTERRUPTED:
-                # The app was closed mid-transfer: keep the partial file and let the user resume.
-                rec.status = Status.PAUSED
-                rec.error = "Interrupted when the application closed. Resume to continue."
+                # The app was closed mid-transfer: keep the partial file. With Auto Resume the
+                # download is queued again at once; otherwise the user resumes it manually.
+                rec.status = Status.QUEUED if self.settings.auto_resume else Status.PAUSED
+                rec.error = ("" if self.settings.auto_resume else
+                             "Interrupted when the application closed. Resume to continue.")
                 rec.speed = 0.0
                 self.store.update(rec)
             self.downloads[rec.id] = rec
@@ -124,7 +128,7 @@ class DownloadController(QObject):
             dest_dir=dest_dir,
             filename=filename,
             user_filename=bool(filename),
-            segments_count=segments or self.settings.default_segments,
+            segments_count=segments or self.settings.default_segments or AUTO_SEGMENTS,
             max_connections=connections or self.settings.max_connections,
             priority=priority,
             sha256=sha256,
@@ -333,8 +337,10 @@ class DownloadController(QObject):
                 self.store.update(rec)
         if rec.status == Status.COMPLETED:
             self.message.emit("success", f"Download complete: {rec.filename}")
+            self.finished_notice.emit("Download complete", rec.filename, False)
         elif rec.status == Status.FAILED:
             self.message.emit("error", f"{rec.filename or rec.url}: {rec.error}")
+            self.finished_notice.emit("Download failed", f"{rec.filename or rec.url}: {rec.error}", True)
         elif rec.status == Status.PAUSED and rec.error == "":
             self.message.emit("info", f"Paused: {rec.filename or rec.url}")
         self.changed.emit()
@@ -363,7 +369,28 @@ class DownloadController(QObject):
             self._lifetime_saved_at = now
 
         sysinfo = self.system.sample()
+        remaining = sum(max(0, d.total_size - d.downloaded) for d in self.active()
+                        if d.total_size and d.status == Status.DOWNLOADING)
+        eta = remaining / self.current_speed if self.current_speed > 0 and remaining else None
+        disk_free = disk_total = None
+        try:
+            usage = shutil.disk_usage(self.settings.download_dir)
+            disk_free, disk_total = usage.free, usage.total
+        except OSError:
+            pass
+        details = []
+        for rec in self.active():
+            if rec.status == Status.DOWNLOADING:
+                info = self.engine.job_details(rec.id) or {}
+                details.append({"id": rec.id, "name": rec.filename or rec.url, "speed": rec.speed,
+                                "connections": rec.connections, "ceiling": info.get("ceiling"),
+                                "profile": info.get("profile")})
         self.stats.emit({
+            "eta": eta,
+            "remaining": remaining,
+            "disk_free": disk_free,
+            "disk_total": disk_total,
+            "details": details,
             "speed": self.current_speed,
             "average": self.average_speed,
             "lifetime": self._lifetime(),
