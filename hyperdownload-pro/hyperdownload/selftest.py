@@ -98,6 +98,28 @@ def _wait_finished(events: dict[int, threading.Event], rid: int, timeout: float)
 
 def run(report: Optional[Path] = None, timeout: float = 120.0) -> int:
     lines: list[str] = []
+    try:
+        return _run(lines, report, timeout)
+    except BaseException:  # noqa: BLE001 - always produce a report, even for unexpected errors
+        import traceback
+        lines.append("RESULT: ERROR (unexpected exception)")
+        lines.append(traceback.format_exc())
+        _write_report(lines, report)
+        return 1
+
+
+def _write_report(lines: list[str], report: Optional[Path]) -> None:
+    if report is None:
+        return
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def _run(lines: list[str], report: Optional[Path], timeout: float) -> int:
+    import platform
+    import aiohttp as aiohttp_module
+    lines.append(f"python {platform.python_version()} on {platform.platform()}; "
+                 f"frozen={getattr(sys, 'frozen', False)}; aiohttp {aiohttp_module.__version__}")
 
     def say(text: str) -> None:
         lines.append(text)
@@ -167,9 +189,7 @@ def run(report: Optional[Path] = None, timeout: float = 120.0) -> int:
         store.close()
 
     say("RESULT: " + ("OK" if failures == 0 else f"{failures} FAILED"))
-    if report is not None:
-        report.parent.mkdir(parents=True, exist_ok=True)
-        report.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    _write_report(lines, report)
     logging.getLogger("hyperdownload").info("self-test finished with %d failures", failures)
     return 0 if failures == 0 else 1
 

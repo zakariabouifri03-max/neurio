@@ -29,9 +29,24 @@ jobs:
       - name: Build EXE
         run: python -m PyInstaller --noconfirm --clean HyperDownloadPro.spec
       - name: Test the packaged EXE (engine self-test, no GUI)
+        shell: pwsh
+        # The EXE is a windowed (GUI) program: `&` would return before it finishes,
+        # so wait for the process explicitly and check its exit code.
         run: |
-          .\dist\HyperDownloadPro.exe --self-test --report dist\selftest-report.txt
-          Get-Content dist\selftest-report.txt
+          $proc = Start-Process -FilePath "dist\HyperDownloadPro.exe" `
+            -ArgumentList @("--self-test", "--report", "dist\selftest-report.txt") `
+            -Wait -PassThru
+          if (Test-Path "dist\selftest-report.txt") { Get-Content "dist\selftest-report.txt" }
+          if ($proc.ExitCode -ne 0) { throw "Packaged self-test failed with exit code $($proc.ExitCode)" }
+      - name: Show self-test report when it fails
+        if: failure()
+        shell: pwsh
+        run: |
+          if (Test-Path "dist\selftest-report.txt") {
+            Get-Content "dist\selftest-report.txt" | ForEach-Object { Write-Output "::error title=self-test::$_" }
+          } else {
+            Write-Output "::error title=self-test::no report was written"
+          }
       - name: Build portable ZIP
         shell: pwsh
         run: |
