@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Run from the XFCE terminal, not from the web server. Never silently fall back
+# to software when an application explicitly requests an NVIDIA GL context.
+set -eu
+if (( $# == 0 )); then echo 'Usage: hypercloud-gl PROGRAM [ARG ...]' >&2; exit 2; fi
+nvidia_renderer() {
+    local details
+    details=$(LC_ALL=C "$@" glxinfo -B 2>/dev/null) &&
+        grep -q '^OpenGL vendor string: NVIDIA' <<<"$details"
+}
+if nvidia_renderer; then exec "$@"; fi
+vgl=$(command -v vglrun || echo /opt/VirtualGL/bin/vglrun)
+if [[ -x "$vgl" ]] && nvidia_renderer "$vgl" -d egl; then
+    exec "$vgl" -d egl "$@"
+fi
+echo 'No NVIDIA OpenGL renderer. Check EGL access and VirtualGL 3 on the workstation.' >&2
+exit 1

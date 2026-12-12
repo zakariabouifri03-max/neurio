@@ -1,3 +1,9 @@
+## HyperCloud PC · GPU cloud workstation
+
+The [HyperCloud PC setup guide](hypercloud/README.md) covers the Ubuntu 24.04 XFCE workstation, [Windows launcher](hypercloud/windows/HyperCloud.ps1), live dashboard on port **6080**, and optional AWS EC2 preflight. No hardware is purchased automatically. The dashboard reports measured resources, not target specifications. The game below remains a separate static app.
+
+---
+
 # 🏁 Bash Baqi Racing
 
 لعبة سباق كارت ثلاثية الأبعاد كاملة بالمتصفح — سيارات باغي على الشاطئ، متجر، بطولة، وخرائط عشوائية!

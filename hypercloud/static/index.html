@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0a0e16">
+  <title>HyperCloud PC</title>
+  <link rel="icon" type="image/svg+xml" href="/static/logo.svg">
+  <link rel="preload" href="/static/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/app.css">
+  <script type="module" src="/static/app.js"></script>
+</head>
+<body>
+  <div id="scrim" hidden></div>
+  <aside id="sidebar">
+    <a class="brand" href="#overview"><img src="/static/logo.svg" alt="" width="34" height="34"><span>HyperCloud</span><b>PC</b></a>
+    <nav aria-label="Navigation">
+      <h2>Workspace</h2>
+      <a href="#overview"><i data-icon="layout-grid"></i>Overview</a>
+      <a href="#performance"><i data-icon="activity"></i>Performance</a>
+      <a href="#desktop"><i data-icon="monitor"></i>Remote desktop</a>
+      <a href="#costs"><i data-icon="wallet"></i>Cost monitor</a>
+      <h2>System</h2>
+      <a href="#checks"><i data-icon="shield-check"></i>Hardware check</a>
+      <a href="#settings"><i data-icon="settings"></i>Settings</a>
+    </nav>
+    <button class="help" data-guide><i data-icon="circle-help"></i>Setup guide<i data-icon="arrow-up-right"></i></button>
+    <button class="server-id" data-details aria-label="View server details">
+      <span class="icon-box"><i data-icon="server"></i></span>
+      <span><strong id="sidebar-name">—</strong><small>Linux server</small></span><i data-icon="chevron-right"></i>
+    </button>
+  </aside>
+
+  <div id="workspace">
+    <header>
+      <button class="icon-btn" id="toggle" aria-label="Toggle sidebar" aria-controls="sidebar"><i data-icon="panel-left"></i></button>
+      <span class="divider"></span><img class="small-logo" src="/static/logo.svg" width="22" height="22" alt="HyperCloud PC"><h1 id="title">Overview</h1>
+      <div class="header-status">
+        <span class="state" id="connection" role="status">Connecting</span>
+        <span id="latency" title="Dashboard request round trip"><i data-icon="signal"></i><span>—</span></span>
+      </div>
+      <span class="divider"></span>
+      <button class="icon-btn" id="refresh" title="Refresh now" aria-label="Refresh now"><i data-icon="refresh-cw"></i></button>
+      <button class="icon-btn" id="bell" aria-label="System notices" title="System notices"><i data-icon="bell"></i></button>
+    </header>
+    <main>
+      <div class="notice" id="offline" role="alert" hidden><i data-icon="wifi-off"></i>Server unavailable. Retrying automatically.<button class="link" id="retry">Reconnect</button></div>
+      <section id="overview" class="page" aria-label="Overview">
+        <div class="hero">
+          <h2><span id="workstation-name">Cloud Workstation</span><a href="#settings" class="icon-btn" title="Edit workstation name" aria-label="Edit workstation name"><i data-icon="pencil"></i></a></h2>
+          <div class="host-meta">
+            <span><i data-icon="square-terminal"></i><span id="os">—</span></span>
+            <span><i data-icon="server"></i><span id="hostname">—</span></span>
+            <span><i data-icon="clock"></i><span id="uptime">—</span></span>
+          </div>
+          <div class="actions">
+            <a class="button primary" href="#desktop"><i data-icon="monitor"></i>Open desktop<i data-icon="arrow-up-right"></i></a>
+            <a class="button" href="#checks"><i data-icon="shield-check"></i>Hardware check</a>
+          </div>
+        </div>
+        <div class="section-title">
+          <h2>Resource usage</h2>
+          <span id="live" hidden>Live</span>
+          <label class="select-wrap interval"><i data-icon="refresh-cw"></i>
+            <select id="interval" aria-label="Refresh interval">
+              <option value="2">Every 2s</option><option value="5">Every 5s</option><option value="10">Every 10s</option>
+            </select><i data-icon="chevron-down"></i>
+          </label>
+        </div>
+        <div id="metrics" class="grid" aria-label="Resource usage"></div>
+        <div id="panels" class="grid">
+          <article class="panel network">
+            <div class="section-title">
+              <h2>Network activity</h2>
+              <label class="select-wrap">
+                <select id="range" aria-label="Network history range">
+                  <option value="60">Last 60s</option><option value="300">Last 5 min</option><option value="600">Last 10 min</option>
+                </select><i data-icon="chevron-down"></i>
+              </label>
+            </div>
+            <div id="rates" class="rates"></div>
+            <div id="network-chart" class="plot" role="img" aria-label="Download and upload speed over time"></div>
+          </article>
+          <article class="panel system">
+            <div class="section-title"><h2>System details</h2><button class="link" data-details>View all<i data-icon="arrow-right"></i></button></div>
+            <div id="details" class="rows"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="performance" class="page" hidden>
+        <div class="section-title"><h2>Performance history</h2>
+          <label class="select-wrap"><select id="period" aria-label="Performance history range">
+            <option value="60">Last 60s</option><option value="300">Last 5 min</option><option value="600">Last 10 min</option>
+          </select><i data-icon="chevron-down"></i></label>
+        </div>
+        <div id="tabs" class="tabs"></div>
+        <article class="panel performance-panel">
+          <div class="section-title"><h2 id="chart-title"></h2><label class="select-wrap" id="gpu-wrap" hidden><select id="gpu" aria-label="GPU device"></select><i data-icon="chevron-down"></i></label></div>
+          <div id="chart-value" class="rates"></div>
+          <div id="chart" class="plot" role="img" aria-label="Resource history"></div>
+          <div id="no-gpu" class="empty" hidden><span class="icon-box"><i data-icon="gpu"></i></span><h3>No accessible NVIDIA GPU</h3><p>The server did not return an NVIDIA device. Check the GPU assignment, driver and container access.</p><button data-guide="gpu" class="button">GPU setup<i data-icon="arrow-right"></i></button></div>
+        </article>
+        <article class="panel"><h2>Resource details</h2><div id="perf-details" class="rows"></div></article>
+      </section>
+
+      <section id="desktop" class="page" hidden>
+        <div id="remote" hidden>
+          <div class="viewer-toolbar">
+            <span id="desktop-state" class="state" role="status">Connecting</span>
+            <label class="select-wrap"><select id="resolution" aria-label="Desktop resolution"></select><i data-icon="chevron-down"></i></label>
+            <label class="select-wrap"><select id="quality" aria-label="Stream quality">
+              <option value="auto">Adaptive</option><option value="high">High quality</option><option value="low">Data saver</option>
+            </select><i data-icon="chevron-down"></i></label>
+            <button class="icon-btn" id="fullscreen" aria-label="Toggle fullscreen" title="Toggle fullscreen"><i data-icon="maximize"></i></button>
+            <a class="button" href="#overview" title="Disconnect viewer only"><i data-icon="unplug"></i>Disconnect</a>
+          </div>
+          <div id="viewport"></div>
+        </div>
+        <article class="panel empty" id="desktop-setup">
+          <span class="icon-box"><i data-icon="monitor"></i></span>
+          <h2 id="desktop-title">Remote desktop</h2><p id="desktop-message"></p>
+          <div class="actions"><button class="button primary" id="recheck"><i data-icon="refresh-cw"></i>Check connection</button><button class="button" data-guide="agent">Setup guide<i data-icon="arrow-right"></i></button></div>
+        </article>
+        <article class="panel" id="windows">
+          <h2>Connect from Windows</h2>
+          <p>Start the HyperCloud service on your Ubuntu workstation. Download the launcher, then run this command in PowerShell from your download folder. Replace <code>my-workstation</code> with your SSH host. Add <code>-Install</code> to create a Start menu shortcut instead.</p>
+          <div class="command"><code>.\HyperCloud.ps1 -Server my-workstation</code><button class="icon-btn copy" aria-label="Copy PowerShell command"><i data-icon="copy"></i></button></div>
+          <a class="button" href="/HyperCloud.ps1" download><i data-icon="download"></i>Windows launcher</a>
+        </article>
+      </section>
+
+      <section id="costs" class="page" hidden>
+        <div id="billing"></div>
+        <article class="panel"><h2>Billing and access</h2>
+          <p>Disconnecting the desktop does not stop a cloud instance. Stop or terminate it in your provider console to manage charges. Disks, network transfer and other services can still be billed separately.</p>
+          <p>HyperCloud never changes your hardware automatically. A paid launch requires a separate price check and confirmation in your terminal.</p>
+          <button class="button" data-guide="provider">Pricing &amp; provisioning<i data-icon="arrow-right"></i></button>
+        </article>
+      </section>
+
+      <section id="checks" class="page" hidden>
+        <article class="panel">
+          <div class="section-title"><h2>Workstation readiness</h2><button class="button" id="rescan"><i data-icon="refresh-cw"></i>Check again</button></div>
+          <p>Live server readings compared with the GPU workstation target. A target is not an allocation.</p>
+          <div class="check-table"><table><thead><tr><th>Resource</th><th>Target</th><th>Actual server</th><th>Status</th></tr></thead><tbody id="check-list"></tbody></table></div>
+        </article>
+        <article class="panel"><h2>Before launching a new server</h2>
+          <p>The EC2 preflight checks the selected zone, instance type, GPU, driver image, compute capability, network capacity, SSD and current prices. A passing check does not purchase hardware or guarantee capacity.</p>
+          <button data-guide="provider" class="button">View preflight steps<i data-icon="arrow-right"></i></button>
+        </article>
+      </section>
+
+      <section id="settings" class="page" hidden>
+        <form class="panel" id="preferences">
+          <h2>Dashboard settings</h2>
+          <p>Preferences are saved on this device and do not change the server allocation.</p>
+          <label>Workstation name<input name="alias" maxlength="32" placeholder="Cloud Workstation" autocomplete="off"></label>
+          <label>Refresh interval<select name="interval"><option value="2">Every 2 seconds</option><option value="5">Every 5 seconds</option><option value="10">Every 10 seconds</option></select></label>
+          <label>Network speed<select name="unit"><option value="bytes">Bytes per second</option><option value="bits">Bits per second</option></select></label>
+          <label>Desktop quality<select name="quality"><option value="auto">Adaptive</option><option value="high">High quality</option><option value="low">Data saver</option></select></label>
+          <div class="actions"><button class="button primary" type="submit"><i data-icon="check"></i>Save changes</button><button class="button" type="reset">Restore defaults</button></div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="section-title"><h2 id="dialog-title"></h2><button class="icon-btn" id="close" aria-label="Close"><i data-icon="x"></i></button></div>
+    <div id="dialog-body"></div>
+    <div id="guide" hidden>
+      <details id="agent"><summary>Install on an existing Ubuntu server</summary>
+        <p>Use a private, single-user Ubuntu 24.04 LTS workstation. Copy the repository’s <code>hypercloud</code> directory to your home folder. From that folder run:</p>
+        <div class="command"><code>sudo bash hypercloud/install.sh</code><button class="icon-btn copy" aria-label="Copy install command"><i data-icon="copy"></i></button></div>
+        <p>The installer starts XFCE and TigerVNC at 1920 × 1080. The dashboard and viewer share one private SSH tunnel. Never publish port 6080.</p>
+      </details>
+      <details id="client"><summary>Open the Windows app</summary>
+        <p>On Windows 10 or 11, use OpenSSH and Microsoft Edge. In PowerShell, run the launcher with your SSH host. Your SSH client handles sign-in. Add <code>-Install</code> to create a Start menu shortcut.</p>
+        <div class="command"><code>.\HyperCloud.ps1 -Server my-workstation</code><button class="icon-btn copy" aria-label="Copy command"><i data-icon="copy"></i></button></div>
+        <a class="button" href="/HyperCloud.ps1" download><i data-icon="download"></i>Windows launcher</a>
+      </details>
+      <details id="gpu-guide"><summary>Enable GPU workloads</summary>
+        <p>Verify that <code>nvidia-smi</code> lists a GPU for the desktop account. In a container, the host also needs NVIDIA Container Toolkit and explicit GPU access.</p>
+        <p>CUDA is reported only after a driver context succeeds. Install a compatible application or toolkit for your workload. For a supported OpenGL application, run <code>hypercloud-gl PROGRAM</code> with VirtualGL 3 and NVIDIA EGL access. The desktop stream alone does not enable 3D acceleration.</p>
+      </details>
+      <details id="provider"><summary>Validate a paid AWS instance</summary>
+        <p>Run the read-only preflight from a checkout on an operator machine with Python, boto3 and AWS access. Supply your own IDs and an Amazon Ubuntu 24.04 Base OSS NVIDIA driver image.</p>
+        <div class="command"><code>python -m hypercloud.provision --region REGION --type TYPE --ami AMI --subnet SUBNET --security-group GROUP --key KEY_NAME</code><button class="icon-btn copy" aria-label="Copy preflight command"><i data-icon="copy"></i></button></div>
+        <p>Check the machine, price and private SSH access. Only if you intend to pay, rerun with <code>--launch</code> and confirm the exact quote. Then install the agent. Estimates use the price snapshot from the launch, not your invoice.</p>
+      </details>
+    </div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+  <noscript>JavaScript is required to display live server readings.</noscript>
+</body>
+</html>

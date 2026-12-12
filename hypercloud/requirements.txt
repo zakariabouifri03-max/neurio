@@ -1,0 +1,2 @@
+# Agent only. Ubuntu installs the distribution's maintained python3-aiohttp instead.
+aiohttp>=3.9,<4

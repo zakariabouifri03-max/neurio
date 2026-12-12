@@ -1,0 +1,13 @@
+xfce4
+xfce4-terminal
+epiphany-browser
+dbus-x11
+xauth
+x11-xserver-utils
+tigervnc-standalone-server
+novnc
+python3-aiohttp
+fonts-dejavu-core
+mesa-utils
+libegl1
+libgl1

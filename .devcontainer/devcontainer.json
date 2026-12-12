@@ -1,12 +1,11 @@
 {
-  "name": "Cloud Desktop",
-  "build": {
-    "dockerfile": "Dockerfile"
-  },
+  "name": "HyperCloud PC · Ubuntu 24.04 LTS",
+  "build": { "dockerfile": "Dockerfile", "context": ".." },
+  "remoteUser": "vscode",
   "forwardPorts": [6080],
   "portsAttributes": {
     "6080": {
-      "label": "Cloud Desktop",
+      "label": "HyperCloud PC",
       "onAutoForward": "openBrowser",
       "visibility": "private"
     }

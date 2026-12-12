@@ -1,11 +1,10 @@
-FROM mcr.microsoft.com/devcontainers/base:debian
+FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 
-ENV DEBIAN_FRONTEND=noninteractive
+COPY hypercloud/hypercloud-gl /usr/local/bin/
+COPY hypercloud/ubuntu-packages.txt /tmp/ubuntu-packages.txt
+RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+    $(cat /tmp/ubuntu-packages.txt) && rm -rf /var/lib/apt/lists/*
 
-RUN apt-get update && apt-get install -y \
-    xfce4 xfce4-goodies firefox-esr dbus-x11 \
-    xvfb x11vnc novnc websockify \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
-
-EXPOSE 6080
+# GPU devices and host driver libraries are supplied by the NVIDIA Container
+# Toolkit only when the operator explicitly opts in on a GPU-capable host.
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility,graphics,display
