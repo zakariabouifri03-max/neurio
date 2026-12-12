@@ -2,6 +2,23 @@
 
 A single-user Ubuntu workstation with a private XFCE desktop, a Windows launcher and a live dashboard. This is separate from the game at the repository root. **Installing the software does not allocate RAM, a GPU or a cloud instance.** The dashboard shows the machine running the agent, even if it is below target.
 
+## Windows 11 setup wizard (no local Linux)
+
+If your only computer runs Windows 11 and you have no server yet, use the interactive wizard. From PowerShell in the repository root run:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\hypercloud\windows\Setup-Wizard.ps1
+```
+
+The wizard shows only Windows commands and website steps. It walks you through creating an **eligible free** Ubuntu server in your browser, generates and copies an SSH key, connects over SSH, uploads this project and runs the installer on the server. Every Linux-side command executes automatically over SSH — you never type one. It also installs the Windows launcher below as a Start menu shortcut.
+
+Safety and honesty rules built into the wizard:
+
+- It never calls cloud APIs, never creates cloud resources and never launches paid hardware. Server creation happens manually in the provider's own website so you can confirm the free-tier label yourself (December 2026 limits shown: Oracle Always Free Ampere A1 at 2 OCPU / 12 GB RAM, AWS free-tier micro instances, Azure 750 h/month B1s, Google e2-micro — verify current terms before creating).
+- **Free servers never include NVIDIA GPUs.** The dashboard will truthfully show "Not detected"; GPU and CUDA features only appear on a GPU server obtained later through the separate, explicitly-confirmed paid preflight. This wizard never runs that preflight.
+- After connecting, it checks the actual server RAM, vCPU, disk and OS against the target hardware and reports the real values — it never upgrades hardware on its own. On very small free instances it offers (your choice) a 2 GB swap file so the desktop can run.
+- The wizard warns about free-tier traps such as idle-instance reclamation and paid public-IP charges, and reminds you to delete the server in the provider console when done.
+
 ## Use an existing workstation
 
 1. Use a dedicated Ubuntu **24.04 LTS** machine with an SSH account, private network access, sudo and access to Ubuntu packages (including universe). For CUDA, the host must already have an accessible NVIDIA GPU and compatible driver. This installer does not install a kernel driver or buy hardware.

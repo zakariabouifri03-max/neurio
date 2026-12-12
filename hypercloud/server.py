@@ -90,9 +90,10 @@ def make_app(desktop=None):
         return web.FileResponse(ROOT / 'static/index.html')
 
     async def windows(request):
+        name = request.path.lstrip('/')  # Only whitelisted routes below reach this.
         return web.FileResponse(
-            ROOT / 'windows/HyperCloud.ps1',
-            headers={'Content-Disposition': 'attachment; filename="HyperCloud.ps1"'},
+            ROOT / 'windows' / name,
+            headers={'Content-Disposition': f'attachment; filename="{name}"'},
         )
 
     app = web.Application(middlewares=[protect], client_max_size=1024)
@@ -100,6 +101,7 @@ def make_app(desktop=None):
     app.router.add_get('/', index)
     app.router.add_get('/api/status', status)
     app.router.add_get('/HyperCloud.ps1', windows)
+    app.router.add_get('/Setup-Wizard.ps1', windows)
     app.router.add_static('/static', ROOT / 'static')
     if desktop:
         app.router.add_post('/api/display', desktop.resize)

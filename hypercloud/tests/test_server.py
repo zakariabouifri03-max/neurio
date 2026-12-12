@@ -39,6 +39,10 @@ class Server(unittest.IsolatedAsyncioTestCase):
             index = await client.get('/')
             self.assertIn('HyperCloud PC', await index.text())
             self.assertEqual((await client.get('/HyperCloud.ps1')).status, 200)
+            wizard = await client.get('/Setup-Wizard.ps1')
+            self.assertEqual(wizard.status, 200)
+            self.assertIn('Setup-Wizard.ps1', wizard.headers['Content-Disposition'])
+            self.assertIn('Setup-Wizard', await wizard.text())
             for path in ['/desktop', '/api/display', '/api/provision']:
                 self.assertEqual((await client.post(path)).status, 404)
             response = await client.get('/api/status')

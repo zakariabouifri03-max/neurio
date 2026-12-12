@@ -1,6 +1,6 @@
 ## HyperCloud PC · GPU cloud workstation
 
-The [HyperCloud PC setup guide](hypercloud/README.md) covers the Ubuntu 24.04 XFCE workstation, [Windows launcher](hypercloud/windows/HyperCloud.ps1), live dashboard on port **6080**, and optional AWS EC2 preflight. No hardware is purchased automatically. The dashboard reports measured resources, not target specifications. The game below remains a separate static app.
+Start here: the [HyperCloud PC setup guide](hypercloud/README.md). On **Windows 11 with no server yet**, run the [setup wizard](hypercloud/windows/Setup-Wizard.ps1) in PowerShell — it guides a free Ubuntu cloud server from your browser, connects over SSH and installs everything remotely without any Linux commands typed by you. It never launches paid cloud resources, and free servers honestly show no NVIDIA GPU. For daily access use the [Windows launcher](hypercloud/windows/HyperCloud.ps1). The live dashboard runs on port **6080** over a private SSH tunnel and reports measured resources, not target specifications. The game below remains a separate static app.
 
 ---
 

@@ -124,7 +124,10 @@
         </article>
         <article class="panel" id="windows">
           <h2>Connect from Windows</h2>
-          <p>Start the HyperCloud service on your Ubuntu workstation. Download the launcher, then run this command in PowerShell from your download folder. Replace <code>my-workstation</code> with your SSH host. Add <code>-Install</code> to create a Start menu shortcut instead.</p>
+          <p><strong>New and Windows-only?</strong> Run the setup wizard in PowerShell on your Windows 11 PC. It guides you through creating an eligible free Ubuntu server in your browser, connects with SSH, uploads HyperCloud and installs everything on the server for you — you never type Linux commands, and it never launches paid cloud resources.</p>
+          <div class="command"><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\hypercloud\windows\Setup-Wizard.ps1</code><button class="icon-btn copy" aria-label="Copy PowerShell command"><i data-icon="copy"></i></button></div>
+          <a class="button" href="/Setup-Wizard.ps1" download><i data-icon="download"></i>Setup wizard</a>
+          <p>For daily use afterwards, download the launcher and run it in PowerShell. Replace <code>my-workstation</code> with your SSH host. Add <code>-Install</code> to create a Start menu shortcut instead.</p>
           <div class="command"><code>.\HyperCloud.ps1 -Server my-workstation</code><button class="icon-btn copy" aria-label="Copy PowerShell command"><i data-icon="copy"></i></button></div>
           <a class="button" href="/HyperCloud.ps1" download><i data-icon="download"></i>Windows launcher</a>
         </article>
@@ -170,7 +173,10 @@
     <div id="dialog-body"></div>
     <div id="guide" hidden>
       <details id="agent"><summary>Install on an existing Ubuntu server</summary>
-        <p>Use a private, single-user Ubuntu 24.04 LTS workstation. Copy the repository’s <code>hypercloud</code> directory to your home folder. From that folder run:</p>
+        <p>On Windows 11 with no server yet, run the setup wizard — it performs every step below over SSH for you and guides a free Ubuntu server in the browser. You never type Linux commands.</p>
+        <div class="command"><code>powershell -NoProfile -ExecutionPolicy Bypass -File .\hypercloud\windows\Setup-Wizard.ps1</code><button class="icon-btn copy" aria-label="Copy wizard command"><i data-icon="copy"></i></button></div>
+        <a class="button" href="/Setup-Wizard.ps1" download><i data-icon="download"></i>Setup wizard</a>
+        <p>Manual path: use a private, single-user Ubuntu 24.04 LTS workstation. Copy the repository’s <code>hypercloud</code> directory to your home folder. From that folder run:</p>
         <div class="command"><code>sudo bash hypercloud/install.sh</code><button class="icon-btn copy" aria-label="Copy install command"><i data-icon="copy"></i></button></div>
         <p>The installer starts XFCE and TigerVNC at 1920 × 1080. The dashboard and viewer share one private SSH tunnel. Never publish port 6080.</p>
       </details>
