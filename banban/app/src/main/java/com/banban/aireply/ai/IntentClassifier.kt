@@ -105,7 +105,7 @@ object IntentClassifier {
         CommentIntent.ENGAGEMENT
     )
 
-    fun classify(rawComment: String): CommentIntent = analyze(rawComment).intent
+    fun classify(rawComment: String): CommentIntent = analyze(rawComment).first
 
     fun analyze(rawComment: String): Pair<CommentIntent, Float> {
         val text = TextNormalizer.normalized(rawComment)

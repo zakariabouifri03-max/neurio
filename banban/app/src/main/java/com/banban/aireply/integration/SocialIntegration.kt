@@ -87,7 +87,7 @@ object IntegrationManager {
     fun isNotificationListenerEnabled(context: Context): Boolean {
         val enabled = Settings.Secure.getString(
             context.contentResolver,
-            Settings.Secure.ENABLED_NOTIFICATION_LISTENERS
+            "enabled_notification_listeners"
         ) ?: return false
         return enabled.contains(context.packageName)
     }
