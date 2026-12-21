@@ -116,7 +116,7 @@
     <string name="delay_title">Delay before sending</string>
     <string name="delay_hint">Makes auto replies look human. Applies when manual approval is OFF.</string>
     <string name="dedupe_title">Duplicate protection window</string>
-    <string name="dedupe_hint">The same comment won't be answered twice within this window.</string>
+    <string name="dedupe_hint">The same comment won\'t be answered twice within this window.</string>
     <string name="spam_protection">Spam protection</string>
     <string name="spam_protection_desc">Block links, crypto and fake-giveaway spam automatically.</string>
     <string name="notify_new">Notify me about new comments</string>
