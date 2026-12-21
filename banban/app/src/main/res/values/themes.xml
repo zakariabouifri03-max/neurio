@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BanBan" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#07050D</item>
+        <item name="android:statusBarColor">#07050D</item>
+        <item name="android:navigationBarColor">#0D0A18</item>
+    </style>
+</resources>

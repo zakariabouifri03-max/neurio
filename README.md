@@ -113,3 +113,12 @@ It's a fullscreen WebView shell that runs the bundled single-file game 100% offl
 
 - Package: `com.bashbaqi.racing` · minSdk 21 (Android 5.0+) · signed v1+v2
 - Rebuildable: `node tools/build-singlefile.mjs` regenerates the bundled game (`bash-baqi-racing.html`); the APK pipeline lives in the repo history.
+
+---
+
+## 🤖 BanBan AI Auto Reply (new Android app)
+
+A separate, professional Android project lives in [`banban/`](banban/README.md): **BanBan AI Auto Reply** — Kotlin + Jetpack Compose + Room + MVVM app with a 100% on-device AI engine (Arabic / Moroccan Darija / English / French) for auto-replying to Instagram & Facebook comments, with manual-approval mode, keyword rules, spam protection, history and analytics.
+
+- Full source, 9 screens, Room DB, offline AI engine, notification + accessibility-assisted integrations (honest about Meta/Android limits — see `banban/README.md`)
+- **Release APK:** GitHub Actions workflow `.github/workflows/banban-build.yml` builds & tests it — trigger it from the Actions tab and download the APK artifact, or open `banban/` in Android Studio.

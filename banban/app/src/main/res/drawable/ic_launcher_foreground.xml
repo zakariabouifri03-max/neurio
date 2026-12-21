@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "BB" monogram in a chat bubble, drawn as a vector so it stays crisp at
+  every density. Purple gradient background comes from the adaptive-icon
+  background drawable.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- speech bubble -->
+    <path
+        android:pathData="M24,22 h60 a10,10 0 0 1 10,10 v30 a10,10 0 0 1 -10,10 h-34 l-14,12 v-12 h-12 a10,10 0 0 1 -10,-10 v-30 a10,10 0 0 1 10,-10 z"
+        android:fillColor="#FFFFFF" />
+    <!-- B -->
+    <path
+        android:pathData="M32,36 h10 a7,7 0 0 1 0,14 h-10 z M32,50 h11 a7,7 0 0 1 0,14 h-11 z M36,40 v6 h5 a3,3 0 0 0 0,-6 z M36,54 v6 h6 a3,3 0 0 0 0,-6 z"
+        android:fillColor="#6D28D9" />
+    <!-- sparkles -->
+    <path
+        android:pathData="M74,34 l1.8,4.2 4.2,1.8 -4.2,1.8 -1.8,4.2 -1.8,-4.2 -4.2,-1.8 4.2,-1.8 z"
+        android:fillColor="#F59E0B" />
+    <path
+        android:pathData="M68,56 l1.4,3.2 3.2,1.4 -3.2,1.4 -1.4,3.2 -1.4,-3.2 -3.2,-1.4 3.2,-1.4 z"
+        android:fillColor="#EC4899" />
+</vector>

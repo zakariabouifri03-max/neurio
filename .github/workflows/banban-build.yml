@@ -1,0 +1,70 @@
+name: BanBan Android Build
+
+# Builds a real, installable BanBan APK and runs the JVM unit tests.
+# Trigger manually (Actions tab -> BanBan Android Build -> Run workflow)
+# or automatically when anything under banban/ changes.
+# The release APK is signed with the debug key when no keystore.properties
+# is present, so CI artifacts remain installable for testing. For a Play
+# Store build, add banban/app/keystore.properties + store the keystore in
+# GitHub secrets and adjust this workflow to restore it (see banban/README.md).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["**"]
+    paths:
+      - "banban/**"
+      - ".github/workflows/banban-build.yml"
+
+jobs:
+  build:
+    name: Test + Build APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: banban
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK packages
+        run: |
+          sdkmanager --install "platforms;android-35" "build-tools;35.0.0" "platform-tools"
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.9"
+
+      - name: Generate Gradle wrapper
+        run: gradle wrapper --gradle-version 8.9 --distribution-type bin
+
+      - name: Run unit tests (AI engine + security)
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Build release APK
+        run: ./gradlew :app:assembleRelease --stacktrace
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BanBan-AI-AutoReply-release-apk
+          path: banban/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload unit test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: BanBan-unit-test-report
+          path: banban/app/build/reports/tests/

@@ -1,0 +1,14 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+# Release signing secrets — never commit
+keystore.properties
+app/keystore.properties
+*.keystore
+*.jks
