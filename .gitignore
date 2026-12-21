@@ -3,3 +3,8 @@ Thumbs.db
 *.log
 __pycache__/
 *.pyc
+.venv-banban/
+banban-ai-agent/data/logs/
+banban-ai-agent/data/projects/*
+!banban-ai-agent/data/projects/.gitkeep
+__pycache__/
