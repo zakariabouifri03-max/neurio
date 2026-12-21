@@ -122,3 +122,5 @@ A separate, professional Android project lives in [`banban/`](banban/README.md):
 
 - Full source, 9 screens, Room DB, offline AI engine, notification + accessibility-assisted integrations (honest about Meta/Android limits — see `banban/README.md`)
 - **Release APK:** GitHub Actions workflow `.github/workflows/banban-build.yml` builds & tests it — trigger it from the Actions tab and download the APK artifact, or open `banban/` in Android Studio.
+
+**Build status:** ✅ CI green — unit tests (AI engine + security) pass and a signed release APK is built on every push to this branch. Get it from **Actions → BanBan Android Build → Artifacts**, or run the workflow manually to also publish it to the **Releases** page (`banban-v1.0.0`).

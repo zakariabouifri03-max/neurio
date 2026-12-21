@@ -20,6 +20,8 @@ jobs:
   build:
     name: Test + Build APK
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: banban
@@ -81,6 +83,22 @@ jobs:
           name: BanBan-AI-AutoReply-release-apk
           path: banban/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      # Manual runs also publish/update a GitHub Release with the APK attached
+      # (Releases page -> BanBan-AI-AutoReply-release.apk, easy to download).
+      - name: Publish GitHub Release (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: banban-v1.0.0
+          name: BanBan AI Auto Reply v1.0.0
+          body: |
+            BanBan AI Auto Reply — release APK (debug-signed CI build, installable for testing).
+            For a Play Store build, sign with your own keystore (see banban/README.md).
+          draft: false
+          prerelease: false
+          files: banban/app/build/outputs/apk/release/*.apk
 
       - name: Upload unit test report
         if: always()
