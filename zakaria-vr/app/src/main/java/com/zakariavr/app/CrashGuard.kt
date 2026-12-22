@@ -94,18 +94,36 @@ object CrashGuard {
         }
     }
 
-    /** Monospace red-on-black report the user can screenshot. */
+    /** Crash file written by the handler — surfaced by MainActivity. */
+    fun crashFile(ctx: Context): File = File(ctx.filesDir, FILE_NAME)
+
+    fun readCrash(ctx: Context): String? = try {
+        val f = crashFile(ctx)
+        if (f.exists()) f.readText() else null
+    } catch (_: Throwable) {
+        null
+    }
+
+    fun clearCrash(ctx: Context) {
+        try {
+            crashFile(ctx).delete()
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** BRIGHT red-on-white report the user can never mistake for a working view. */
     fun errorView(ctx: Context, error: Throwable): View {
         val scroll = ScrollView(ctx)
-        scroll.setBackgroundColor(Color.parseColor("#3A0000"))
+        scroll.setBackgroundColor(Color.parseColor("#CC2200"))
 
         val text = TextView(ctx)
-        text.setTextColor(Color.parseColor("#FF8080"))
+        text.setTextColor(Color.WHITE)
         text.typeface = Typeface.MONOSPACE
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         text.setPadding(dp(ctx, 16), dp(ctx, 16), dp(ctx, 16), dp(ctx, 16))
         text.text = buildString {
-            appendLine("ZAKARIA VR — ERROR (screenshot this)")
+            appendLine("ZAKARIA VR — ERROR")
+            appendLine("SCREENSHOT THIS RED SCREEN AND SEND IT")
             appendLine("==================")
             appendLine(error.toString())
             appendLine()

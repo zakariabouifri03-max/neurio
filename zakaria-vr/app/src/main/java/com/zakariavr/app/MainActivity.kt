@@ -44,6 +44,40 @@ class MainActivity : Activity() {
             android.util.Log.e("ZvCrash", "MainActivity.onCreate failed", t)
             setContentView(CrashGuard.errorView(this, t))
         }
+        try {
+            maybeShowCrashBanner()
+        } catch (_: Throwable) {
+        }
+    }
+
+    /** Prominent red banner when the previous VR run crashed — the user sees
+     *  the real exception in the normal UI instead of a mysterious black VR. */
+    private fun maybeShowCrashBanner() {
+        val report = CrashGuard.readCrash(this) ?: return
+        val banner = android.widget.TextView(this)
+        banner.text = "⚠ Last VR run CRASHED — TAP FOR DETAILS"
+        banner.setBackgroundColor(0xFFCC2200.toInt())
+        banner.setTextColor(android.graphics.Color.WHITE)
+        banner.textSize = 15f
+        banner.gravity = android.view.Gravity.CENTER
+        banner.setPadding(Ui.dp(12, this), Ui.dp(10, this), Ui.dp(12, this), Ui.dp(10, this))
+        banner.setOnClickListener {
+            android.app.AlertDialog.Builder(this)
+                .setTitle("Last VR crash")
+                .setMessage(report.take(3500))
+                .setPositiveButton("Close", null)
+                .setNeutralButton("Clear report") { _, _ ->
+                    CrashGuard.clearCrash(this)
+                    banner.visibility = android.view.View.GONE
+                }
+                .show()
+        }
+        val lp = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.WRAP_CONTENT,
+        )
+        lp.gravity = android.view.Gravity.TOP
+        content.addView(banner, lp)
     }
 
     private fun boot(savedInstanceState: Bundle?) {

@@ -87,21 +87,30 @@ class VrActivity : Activity() {
             try {
                 val overlay = crashOverlay ?: return@runOnUiThread
                 overlay.visibility = View.VISIBLE
-                overlay.text = CrashGuard.errorView(this, error).let {
-                    // flatten the report into the overlay TextView
-                    (it as ScrollView).let { sv ->
-                        val tv = sv.getChildAt(0) as TextView
-                        tv.text
-                    }
+                overlay.text = buildString {
+                    appendLine("ZAKARIA VR — ERROR — SCREENSHOT THIS RED SCREEN")
+                    appendLine()
+                    appendLine(error.toString())
+                    error.stackTrace.take(30).forEach { appendLine("    at $it") }
                 }
             } catch (_: Throwable) {
             }
         }
     }
 
+    private var versionLabel = ""
+    private var hudWarned = false
+
     private fun boot(savedInstanceState: Bundle?) {
+        // never let the panel sleep while a VR session is active
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         AppRuntime.init(application)
         val prefs = AppRuntime.prefs
+        versionLabel = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+        } catch (_: Throwable) {
+            ""
+        }
 
         tracker = HeadTracker(this)
         tracker.fusion.predictionMs = prefs.predictionMs
@@ -150,7 +159,13 @@ class VrActivity : Activity() {
 
         root = FrameLayout(this)
         root.setBackgroundColor(Color.BLACK)
-        root.addView(glView)
+        root.addView(
+            glView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT,
+            ),
+        )
 
         // hidden host for the WebView that feeds the web screen
         webHost = FrameLayout(this)
@@ -161,18 +176,19 @@ class VrActivity : Activity() {
         // HUD (fps + gaze status) — top-left, subtle
         hud = TextView(this)
         hud.setTextColor(Color.parseColor("#80E8F4FF"))
-        hud.textSize = 11f
-        hud.setPadding(Ui.dp(10, this), Ui.dp(8, this), 0, 0)
+        hud.textSize = 14f
+        hud.setBackgroundColor(Color.parseColor("#66000000"))
+        hud.setPadding(Ui.dp(10, this), Ui.dp(8, this), Ui.dp(10, this), Ui.dp(6, this))
         root.addView(
             hud,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT),
         )
 
         crashOverlay = TextView(this).also {
-            it.setTextColor(Color.parseColor("#FF6B6B"))
+            it.setTextColor(Color.WHITE)
             it.typeface = android.graphics.Typeface.MONOSPACE
-            it.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f)
-            it.setBackgroundColor(Color.parseColor("#CC100000"))
+            it.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
+            it.setBackgroundColor(Color.parseColor("#CC2200"))
             it.setPadding(Ui.dp(12, this), Ui.dp(12, this), Ui.dp(12, this), Ui.dp(12, this))
             it.visibility = View.GONE
             root.addView(
@@ -184,7 +200,12 @@ class VrActivity : Activity() {
             )
         }
 
-        menuPanel = buildMenu()
+        menuPanel = try {
+            buildMenu()
+        } catch (t: Throwable) {
+            android.util.Log.e("ZvCrash", "menu build failed", t)
+            LinearLayout(this)
+        }
         menuPanel.visibility = View.GONE
         root.addView(
             menuPanel,
@@ -196,9 +217,14 @@ class VrActivity : Activity() {
 
         setContentView(root)
 
-        contentManager = ScreenContentManager(this, renderer, webHost)
-        AppRuntime.contentManager = contentManager
-        contentManager?.sync()
+        try {
+            contentManager = ScreenContentManager(this, renderer, webHost)
+            AppRuntime.contentManager = contentManager
+            contentManager?.sync()
+        } catch (t: Throwable) {
+            // screens stay texture-less: the environment + reticle still render
+            android.util.Log.e("ZvCrash", "content manager failed", t)
+        }
 
         dwell = GazeDwell(dwellMs = prefs.dwellMs.toLong())
         dwell.listener = object : GazeDwell.Listener {
@@ -406,12 +432,30 @@ class VrActivity : Activity() {
 
     private val dwellTick = object : Runnable {
         override fun run() {
+            try {
+            if (!renderer.surfaceReady) {
+                // GL never started — make it impossible to miss
+                hud.text = "⚠ GL SURFACE NOT STARTING\nScreenshot this and send it"
+                hud.setTextColor(0xFFFF5252.toInt())
+                hud.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20f)
+                hudWarned = true
+                handler.postDelayed(this, 500)
+                return
+            }
+            if (hudWarned) {
+                hud.setTextColor(Color.parseColor("#80E8F4FF"))
+                hud.textSize = 14f
+                hudWarned = false
+            }
             val now = System.currentTimeMillis()
             dwell.onHover(renderer.hoveredScreenId, now)
             val stats = renderer.frameStats.snapshot()
             val ws = AppRuntime.workspace
             val hover = ws.screens.firstOrNull { it.id == renderer.hoveredScreenId }
             hud.text = buildString {
+                if (versionLabel.isNotEmpty()) {
+                    append("ZAKARIA VR ").append(versionLabel).append(" · ")
+                }
                 append("%.0f fps".format(stats.fps))
                 append("  ·  ")
                 append(if (hover != null) "gaze: ${hover.label}" else "gaze: —")
@@ -425,6 +469,10 @@ class VrActivity : Activity() {
                 if (stats.hitches > 0) append(" · ${stats.hitches} hitches")
             }
             handler.postDelayed(this, 80)
+            } catch (t: Throwable) {
+                android.util.Log.e("ZvCrash", "hud tick failed", t)
+                handler.postDelayed(this, 500)
+            }
         }
     }
 

@@ -137,7 +137,12 @@ class StereoRenderer(
     @Volatile
     var glDiagnostics: String = "GL: starting…"
 
+    /** True once the GL surface callback has run (HUD watchdog watches this). */
+    @Volatile
+    var surfaceReady = false
+
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        surfaceReady = true
         glDiagnostics = "GL: " + (GLES20.glGetString(GLES20.GL_RENDERER) ?: "?") +
             " / " + (GLES20.glGetString(GLES20.GL_VENDOR) ?: "?")
         GLES20.glClearColor(0.02f, 0.02f, 0.04f, 1f)
