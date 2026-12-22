@@ -48,6 +48,7 @@ AAPT2 = os.path.join(TOOLCHAIN, "aapt2", "x", "aapt2_64")
 ZIPALIGN = os.path.join(TOOLCHAIN, "zipalign", "zipalign")
 STDLIB_JAR = os.path.join(KOTLINC_HOME, "lib", "kotlin-stdlib.jar")
 KOTLIN_COMPILER_JAR = os.path.join(KOTLINC_HOME, "lib", "kotlin-compiler.jar")
+KOTLINC_RUNTIME_STDLIB = os.path.join(os.path.dirname(KOTLIN_COMPILER_JAR), "kotlin-stdlib-1.9.25.jar")
 
 APP_ID = "com.zakariavr.app"
 VERSION_CODE = "1"
@@ -190,9 +191,14 @@ def step_kotlinc(sources, java):
     classes = os.path.join(BUILD, "classes")
     cp = os.pathsep.join([ANDROID_JAR, STDLIB_JAR])
     cmd = [
-        java, "-Xmx1500m", "-cp", KOTLIN_COMPILER_JAR,
+        java, "-Xmx1500m", "-cp", KOTLIN_COMPILER_JAR + os.pathsep + KOTLINC_RUNTIME_STDLIB,
         "org.jetbrains.kotlin.cli.jvm.K2JVMCompiler",
         "-jvm-target", "1.8",
+        # class-based lambdas: dx turns Kotlin's default invokedynamic lambdas
+        # into dex invoke-custom, which some devices fail to verify at class
+        # load (instant crash on open). Class lambdas work everywhere.
+        "-Xlambdas=class",
+        "-Xsam-conversions=class",
         "-no-stdlib",
         "-no-reflect",
         "-classpath", cp,

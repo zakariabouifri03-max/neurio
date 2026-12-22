@@ -35,7 +35,18 @@ class MainActivity : Activity() {
     private var current = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashGuard.install(application)
+        CrashGuard.track(this)
         super.onCreate(savedInstanceState)
+        try {
+            boot(savedInstanceState)
+        } catch (t: Throwable) {
+            android.util.Log.e("ZvCrash", "MainActivity.onCreate failed", t)
+            setContentView(CrashGuard.errorView(this, t))
+        }
+    }
+
+    private fun boot(savedInstanceState: Bundle?) {
         AppRuntime.init(application)
 
         val root = LinearLayout(this)
@@ -93,6 +104,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        CrashGuard.track(this)
         // refresh the active section when we come back (stream state, prefs…)
         if (current >= 0) show(current, keepScroll = false)
     }

@@ -29,7 +29,7 @@ SOURCES=(
 )
 
 echo "[zv-test] compiling ${#SOURCES[@]} sources…"
-"$JAVA" -cp "$KOTLINC_HOME/lib/kotlin-compiler.jar" \
+"$JAVA" -cp "$KOTLINC_HOME/lib/kotlin-compiler.jar:$KOTLINC_HOME/lib/kotlin-stdlib-1.9.25.jar" \
   org.jetbrains.kotlin.cli.jvm.K2JVMCompiler \
   -jvm-target 1.8 -no-stdlib -no-reflect \
   -classpath "$STDLIB" \

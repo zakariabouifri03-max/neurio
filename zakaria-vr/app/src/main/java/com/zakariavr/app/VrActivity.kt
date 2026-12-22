@@ -11,6 +11,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.zakariavr.app.ui.Ui
@@ -63,8 +64,42 @@ class VrActivity : Activity() {
 
     // ------------------------------------------------------------- lifecycle
 
+    private var crashOverlay: TextView? = null
+    private var glErrorShown = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashGuard.install(application)
+        CrashGuard.track(this)
         super.onCreate(savedInstanceState)
+        try {
+            boot(savedInstanceState)
+        } catch (t: Throwable) {
+            android.util.Log.e("ZvCrash", "VrActivity.onCreate failed", t)
+            setContentView(CrashGuard.errorView(this, t))
+        }
+    }
+
+    private fun showGlError(error: Throwable) {
+        if (glErrorShown) return
+        glErrorShown = true
+        android.util.Log.e("ZvCrash", "GL thread error", error)
+        runOnUiThread {
+            try {
+                val overlay = crashOverlay ?: return@runOnUiThread
+                overlay.visibility = View.VISIBLE
+                overlay.text = CrashGuard.errorView(this, error).let {
+                    // flatten the report into the overlay TextView
+                    (it as ScrollView).let { sv ->
+                        val tv = sv.getChildAt(0) as TextView
+                        tv.text
+                    }
+                }
+            } catch (_: Throwable) {
+            }
+        }
+    }
+
+    private fun boot(savedInstanceState: Bundle?) {
         AppRuntime.init(application)
         val prefs = AppRuntime.prefs
 
@@ -86,7 +121,31 @@ class VrActivity : Activity() {
         glView.setEGLContextClientVersion(2)
         glView.setEGLConfigChooser(8, 8, 8, 8, 16, 0)
         glView.preserveEGLContextOnPause = true
-        glView.setRenderer(renderer)
+        glView.setRenderer(object : android.opengl.GLSurfaceView.Renderer {
+            override fun onSurfaceCreated(gl: javax.microedition.khronos.opengles.GL10?, config: javax.microedition.khronos.egl.EGLConfig?) {
+                try {
+                    renderer.onSurfaceCreated(gl, config)
+                } catch (t: Throwable) {
+                    showGlError(t)
+                }
+            }
+
+            override fun onSurfaceChanged(gl: javax.microedition.khronos.opengles.GL10?, width: Int, height: Int) {
+                try {
+                    renderer.onSurfaceChanged(gl, width, height)
+                } catch (t: Throwable) {
+                    showGlError(t)
+                }
+            }
+
+            override fun onDrawFrame(gl: javax.microedition.khronos.opengles.GL10?) {
+                try {
+                    renderer.onDrawFrame(gl)
+                } catch (t: Throwable) {
+                    showGlError(t)
+                }
+            }
+        })
         glView.renderMode = android.opengl.GLSurfaceView.RENDERMODE_CONTINUOUSLY
 
         root = FrameLayout(this)
@@ -108,6 +167,22 @@ class VrActivity : Activity() {
             hud,
             FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT),
         )
+
+        crashOverlay = TextView(this).also {
+            it.setTextColor(Color.parseColor("#FF6B6B"))
+            it.typeface = android.graphics.Typeface.MONOSPACE
+            it.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f)
+            it.setBackgroundColor(Color.parseColor("#CC100000"))
+            it.setPadding(Ui.dp(12, this), Ui.dp(12, this), Ui.dp(12, this), Ui.dp(12, this))
+            it.visibility = View.GONE
+            root.addView(
+                it,
+                FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                ),
+            )
+        }
 
         menuPanel = buildMenu()
         menuPanel.visibility = View.GONE
@@ -191,6 +266,7 @@ class VrActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        CrashGuard.track(this)
         applyLiveSettings()
         glView.onResume()
         contentManager?.sync()

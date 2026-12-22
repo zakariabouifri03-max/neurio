@@ -13,7 +13,7 @@ enum class ScreenSource(val wire: String) {
 
     companion object {
         fun fromWire(s: String): ScreenSource =
-            entries.firstOrNull { it.wire == s } ?: EMPTY
+            values().firstOrNull { it.wire == s } ?: EMPTY
     }
 }
 

@@ -21,16 +21,27 @@ gh_raw() { # gh_raw <owner/repo> <path> <dest>
   echo "ok  $dest"
 }
 
-echo "== 1/5 Kotlin compiler (npm) =="
+echo "== 1/5 Kotlin compiler (npm,1.9.25) + indy-free stdlib (1.6.21) =="
 if [ ! -f "$T/kotlinc/package/lib/kotlin-compiler.jar" ]; then
-  curl -sL "https://registry.npmjs.org/kotlin-compiler/-/kotlin-compiler-2.5.0.tgz" -o /tmp/kc.tgz
+  curl -sL "https://registry.npmjs.org/kotlin-compiler/-/kotlin-compiler-1.9.25.tgz" -o /tmp/kc.tgz
   mkdir -p "$T/kotlinc"
   tar xzf /tmp/kc.tgz -C "$T/kotlinc"
 fi
 
-echo "== 2/5 JDK runtime (PyPI jdk4py — Temurin image) =="
+# kotlin-stdlib1.6.21 ships ZERO invokedynamic (dx turns indy into dex
+# invoke-custom which can VerifyError on some devices → instant crash).
+curl -sL "https://registry.npmjs.org/kotlin-compiler/-/kotlin-compiler-1.6.21.tgz" -o /tmp/kc16.tgz
+tar xzf /tmp/kc16.tgz -C /tmp package/lib/kotlin-stdlib.jar 2>/dev/null || \
+  (mkdir -p /tmp/kc16x && tar xzf /tmp/kc16.tgz -C /tmp/kc16x)
+if [ -f /tmp/package/lib/kotlin-stdlib.jar ]; then
+  cp /tmp/package/lib/kotlin-stdlib.jar "$T/kotlinc/package/lib/kotlin-stdlib.jar"
+elif [ -f /tmp/kc16x/package/lib/kotlin-stdlib.jar ]; then
+  cp /tmp/kc16x/package/lib/kotlin-stdlib.jar "$T/kotlinc/package/lib/kotlin-stdlib.jar"
+fi
+
+echo "== 2/5 JDK runtime (PyPI jdk4py17 — Temurin image) =="
 if [ ! -d /tmp/jdkx/jdk4py/java-runtime ]; then
-  pip install --user --break-system-packages jdk4py >/dev/null
+  pip install --user --break-system-packages jdk4py==17.0.9.2 >/dev/null
   python3 - <<'EOF'
 import glob, zipfile, os
 w = sorted(glob.glob(os.path.expanduser('~/.local/lib/python*/site-packages/jdk4py/*.whl'))) or \
@@ -74,7 +85,7 @@ echo "== 4/5 aapt2 + zipalign + dx (AOSP prebuilts on GitHub) =="
 mkdir -p "$T/aapt2/x" "$T/dx" "$T/zipalign"
 gh_raw VindroidH/prebuilt-binaries-aapt-aapt_64-aapt2-aapt2_64-windows-linux-macosx \
        linux/aapt2_64.zip "$T/aapt2/aapt2_64.zip" >/dev/null || true
-[ -f "$T/aapt2/x/aapt2_64" ] && python3 -c "
+[ -f "$T/aapt2/aapt2_64.zip" ] && python3 -c "
 import zipfile,os
 z=zipfile.ZipFile('$T/aapt2/aapt2_64.zip'); z.extractall('$T/aapt2/x')
 os.chmod('$T/aapt2/x/aapt2_64', 0o755)"
