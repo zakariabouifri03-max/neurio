@@ -133,7 +133,13 @@ class StereoRenderer(
 
     // ---------------------------------------------------------- callbacks
 
+    /** One-line GL diagnostics for the HUD (set on the GL thread). */
+    @Volatile
+    var glDiagnostics: String = "GL: starting…"
+
     override fun onSurfaceCreated(gl: GL10?, config: EGLConfig?) {
+        glDiagnostics = "GL: " + (GLES20.glGetString(GLES20.GL_RENDERER) ?: "?") +
+            " / " + (GLES20.glGetString(GLES20.GL_VENDOR) ?: "?")
         GLES20.glClearColor(0.02f, 0.02f, 0.04f, 1f)
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
         GLES20.glDepthFunc(GLES20.GL_LEQUAL)
@@ -207,7 +213,22 @@ class StereoRenderer(
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
 
         updateHover(pose)
+
+        // diagnostics (cheap; HUD shows the last values)
+        val err = GLES20.glGetError()
+        if (err != GLES20.GL_NO_ERROR || diagFrame % 30 == 0) {
+            glDiagnostics = buildString {
+                append((GLES20.glGetString(GLES20.GL_RENDERER) ?: "?"))
+                append(" · fbo ").append(fboW).append('x').append(fboH)
+                append(" · env ").append(envTriCount)
+                append(" · scr ").append(workspace.screens.size)
+                append(" · err0x").append(Integer.toHexString(err))
+            }
+        }
+        diagFrame++
     }
+
+    private var diagFrame = 0
 
     // ------------------------------------------------------------ pass 1
 
@@ -402,7 +423,11 @@ class StereoRenderer(
         )
         val status = GLES20.glCheckFramebufferStatus(GLES20.GL_FRAMEBUFFER)
         if (status != GLES20.GL_FRAMEBUFFER_COMPLETE) {
-            android.util.Log.e("ZvGl", "FBO incomplete: 0x${Integer.toHexString(status)}")
+            // An incomplete FBO silently swallows every draw → pure black VR.
+            // Fail loudly so CrashGuard shows the reason on screen.
+            throw IllegalStateException(
+                "FBO incomplete: 0x${Integer.toHexString(status)} (${fboW}x${fboH})",
+            )
         }
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0)
         distLeft = null

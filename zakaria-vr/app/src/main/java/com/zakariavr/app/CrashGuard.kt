@@ -48,7 +48,8 @@ object CrashGuard {
             } catch (_: Throwable) {
             }
             try {
-                if (thread.name == "main") showOnMainThread(error)
+                // any thread (main, GL, sensors…) → render on screen
+                showOnMainThread(error)
             } catch (_: Throwable) {
             }
             previous?.uncaughtException(thread, error)
@@ -96,15 +97,15 @@ object CrashGuard {
     /** Monospace red-on-black report the user can screenshot. */
     fun errorView(ctx: Context, error: Throwable): View {
         val scroll = ScrollView(ctx)
-        scroll.setBackgroundColor(Color.parseColor("#100000"))
+        scroll.setBackgroundColor(Color.parseColor("#3A0000"))
 
         val text = TextView(ctx)
-        text.setTextColor(Color.parseColor("#FF6B6B"))
+        text.setTextColor(Color.parseColor("#FF8080"))
         text.typeface = Typeface.MONOSPACE
-        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+        text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         text.setPadding(dp(ctx, 16), dp(ctx, 16), dp(ctx, 16), dp(ctx, 16))
         text.text = buildString {
-            appendLine("ZAKARIA VR — ERROR")
+            appendLine("ZAKARIA VR — ERROR (screenshot this)")
             appendLine("==================")
             appendLine(error.toString())
             appendLine()

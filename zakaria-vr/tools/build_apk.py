@@ -52,7 +52,7 @@ KOTLINC_RUNTIME_STDLIB = os.path.join(os.path.dirname(KOTLIN_COMPILER_JAR), "kot
 
 APP_ID = "com.zakariavr.app"
 VERSION_CODE = "1"
-VERSION_NAME = "1.0.0"
+VERSION_NAME = "1.0.1"
 MIN_SDK = "26"
 TARGET_SDK = "34"
 

@@ -421,6 +421,7 @@ class VrActivity : Activity() {
                 append("\n")
                 append("IPD %.1f mm · FOV %.0f°".format(renderer.ipdMeters * 1000, renderer.fovYDegrees))
                 if (handSession?.running == true) append(" · ✋ pinch-ready")
+                append("\n").append(renderer.glDiagnostics)
                 if (stats.hitches > 0) append(" · ${stats.hitches} hitches")
             }
             handler.postDelayed(this, 80)

@@ -47,7 +47,7 @@ class DistortionMesh(
                 positions[i] = u * f
                 positions[i + 1] = v * f
                 texCoords[i] = (u + 1f) * 0.5f
-                texCoords[i + 1] = (1f - v) * 0.5f   // FBO texture origin (GL) is bottom-left
+                texCoords[i + 1] = (v + 1f) * 0.5f   // GL texture y=0 is the bottom; mesh v=-1 is the bottom
             }
         }
         val quadCount = (n - 1) * (n - 1)
