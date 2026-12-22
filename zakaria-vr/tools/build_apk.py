@@ -51,7 +51,7 @@ KOTLIN_COMPILER_JAR = os.path.join(KOTLINC_HOME, "lib", "kotlin-compiler.jar")
 KOTLINC_RUNTIME_STDLIB = os.path.join(os.path.dirname(KOTLIN_COMPILER_JAR), "kotlin-stdlib-1.9.25.jar")
 
 APP_ID = "com.zakariavr.app"
-VERSION_CODE = "1"
+VERSION_CODE = "2"
 VERSION_NAME = "1.0.1"
 MIN_SDK = "26"
 TARGET_SDK = "34"
