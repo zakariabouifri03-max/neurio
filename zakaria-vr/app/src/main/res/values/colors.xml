@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zv_bg">#05070C</color>
+    <color name="zv_panel">#0B1020</color>
+    <color name="zv_panel_stroke">#1D2A44</color>
+    <color name="zv_accent">#00E5FF</color>
+    <color name="zv_accent_dim">#0091A8</color>
+    <color name="zv_text">#E8F4FF</color>
+    <color name="zv_text_dim">#7C8FA8</color>
+    <color name="zv_danger">#FF4D6D</color>
+    <color name="zv_ok">#2CE59A</color>
+</resources>

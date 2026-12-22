@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.ZakariaVR" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zv_bg</item>
+        <item name="android:colorBackground">@color/zv_bg</item>
+        <item name="android:textColorPrimary">@color/zv_text</item>
+        <item name="android:textColorSecondary">@color/zv_text_dim</item>
+        <item name="android:statusBarColor">@color/zv_bg</item>
+        <item name="android:navigationBarColor">@color/zv_bg</item>
+        <item name="android:windowActionModeOverlay">true</item>
+    </style>
+
+    <style name="Theme.ZakariaVR.Vr">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowContentTransitions">false</item>
+    </style>
+</resources>

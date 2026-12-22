@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZAKARIA VR</string>
+    <string name="tagline">Virtual Workstation</string>
+    <string name="enter_vr">ENTER VR</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_desktop">Virtual Desktop</string>
+    <string name="nav_gaming">Gaming</string>
+    <string name="nav_streaming">PC Streaming</string>
+    <string name="nav_media">Media</string>
+    <string name="nav_browser">Browser</string>
+    <string name="nav_environments">Environments</string>
+    <string name="nav_settings">Settings</string>
+</resources>

@@ -1,0 +1,26 @@
+# build intermediates (the APK deliverables themselves are NOT ignored —
+# they must survive workspace snapshots so the download server can serve them)
+build/offline/
+build/tests-classes/
+build/gen/
+build/classes*/
+build/dbg/
+build/*.dex
+build/*.flat
+build/*.arsc
+
+# note: tools/release.keystore is intentionally tracked — it is the demo
+# signing key for the delivered APKs (password documented in build_apk.py)
+
+# gradle / android studio
+.gradle/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# python / test caches
+__pycache__/
+*.pyc
