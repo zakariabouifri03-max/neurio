@@ -17,8 +17,8 @@ branded UI.
 
 ## Install (sideload the APK)
 
-1. Copy `build/zakaria-vr-release-1.0.1.apk` (signed release) — or
-   `build/zakaria-vr-debug-1.0.1.apk` — to an Android phone/tablet.
+1. Copy `build/zakaria-vr-release-1.0.2.apk` (signed release) — or
+   `build/zakaria-vr-debug-1.0.2.apk` — to an Android phone/tablet.
 2. On the phone: enable **Settings → Install unknown apps** for your file
    manager / browser, then open the APK and install.
 3. Requirements: **Android 8.0+ (API 26)**, a gyroscope (virtually every
@@ -27,7 +27,7 @@ branded UI.
    slide the phone into the headset.
 
 ```bash
-adb install -r build/zakaria-vr-release-1.0.1.apk
+adb install -r build/zakaria-vr-release-1.0.2.apk
 ```
 
 Both APKs are built from the same sources; the release APK is signed with
@@ -185,19 +185,19 @@ specifications (rfbproto.org; Sunshine/GameStream discovery conventions).
 1. **Uninstall the old ZAKARIA VR first** (Settings → Apps → ZAKARIA VR →
    Uninstall) — MIUI often refuses updates over an older copy from another
    source.
-2. Download **`zakaria-vr-release-1.0.1.apk`** again — it is `versionCode 2`,
+2. Download **`zakaria-vr-release-1.0.2.apk`** again — it is `versionCode 3`,
    ~780 KB. A different file size means a bad/partial download.
 3. When MIUI asks, allow **"Install from unknown apps"** for your browser or
    file manager (Settings → Privacy protection → Special access → Install
    unknown apps).
 4. Still stuck: Settings → Apps → Special access → **MIUI optimization**,
-   retry, or install with `adb install -r zakaria-vr-release-1.0.1.apk`.
+   retry, or install with `adb install -r zakaria-vr-release-1.0.2.apk`.
 
 ### Black screen in VR (headset view)
-Update to **1.0.1** first. If it stays black:
+Update to **1.0.2** first. If it stays black:
 - The HUD shows the **GPU name, FBO size, scene stats and GL error code** —
   send a screenshot of the top bar.
 - Any failure now appears as a **red "ZAKARIA VR — ERROR" screen** with the
   exact reason — screenshot that too.
-- 1.0.1 also fixes an upside-down distortion mesh and turns silent FBO
+- 1.0.2 also fixes an upside-down distortion mesh and turns silent FBO
   failures into visible errors.

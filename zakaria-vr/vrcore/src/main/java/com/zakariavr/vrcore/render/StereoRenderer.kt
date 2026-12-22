@@ -173,7 +173,13 @@ class StereoRenderer(
         frameStats.onFrame(System.nanoTime())
         textures.values.forEach { it.glUpdate() }
 
-        val pose = headFusion.orientation()
+        val rawPose = headFusion.orientation()
+        // A corrupt sensor value (NaN/Inf) would clip every vertex to nothing
+        // and black out the panel with no GL error — fall back to identity.
+        val pose = if (
+            rawPose.x.isFinite() && rawPose.y.isFinite() &&
+            rawPose.z.isFinite() && rawPose.w.isFinite()
+        ) rawPose.normalized() else Quat.IDENTITY
         val viewBase = pose.conjugate().toMat4()          // world -> camera
         val ipd = ipdMeters
         val aspect = (fboW / 2f) / fboH.toFloat()
@@ -208,8 +214,14 @@ class StereoRenderer(
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
         ensureDistortion()
+        // Each eye's warp quad is fullscreen; scissor it to its panel half
+        // so the right eye cannot overwrite the left (side-by-side stereo).
+        GLES20.glEnable(GLES20.GL_SCISSOR_TEST)
+        GLES20.glScissor(0, 0, fboW / 2, fboH)
         drawDistortion(0, 0f)
+        GLES20.glScissor(fboW / 2, 0, fboW - fboW / 2, fboH)
         drawDistortion(1, 0.5f)
+        GLES20.glDisable(GLES20.GL_SCISSOR_TEST)
         GLES20.glEnable(GLES20.GL_DEPTH_TEST)
 
         updateHover(pose)
@@ -535,6 +547,8 @@ class StereoRenderer(
     // ------------------------------------------------------------ shaders
 
     companion object {
+        private const val GL_SCISSOR_TEST = 0x0C11
+
         private const val COLOR_VS = """
             attribute vec3 aPos;
             attribute vec3 aColor;

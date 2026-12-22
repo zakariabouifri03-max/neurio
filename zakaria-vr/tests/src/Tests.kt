@@ -49,6 +49,7 @@ fun main() {
     testZrle()
     testGameStreamXml()
     testConnectionDiagnostics()
+    testStereoRenderer()
     println("== $passed passed, $failed failed ==")
     if (failed > 0) throw AssertionError("$failed test(s) failed")
 }
