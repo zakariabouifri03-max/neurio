@@ -1,1 +1,78 @@
-C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe: No module named pytest
+.............FF................F..F                                      [100%]
+================================== FAILURES ===================================
+_______________ test_gui_ops_are_unsupported_headless_not_faked _______________
+
+ctx = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_gui_ops_are_unsupported_h0\\profile\\tasks', meta={})
+
+    def test_gui_ops_are_unsupported_headless_not_faked(ctx):
+        if ctx.computer.platform_name == "Windows":
+            return
+        r = ctx.computer.operate("CLICK_ELEMENT", name="OK")
+>       assert r.status == ActionStatus.UNSUPPORTED and not r.ok
+E       assert (<ActionStatus.FAILED: 'failed'> == <ActionStatus.UNSUPPORTED: 'unsupported'>)
+E        +  where <ActionStatus.FAILED: 'failed'> = OperationResult(action='CLICK_ELEMENT', status=<ActionStatus.FAILED: 'failed'>, ok=False, detail="There are 64 element...riteria {'title_re': '.*', 'backend': 'win32', 'visible_only': False}", agent='computer', timestamp=1798136071.9192743).status
+E        +  and   <ActionStatus.UNSUPPORTED: 'unsupported'> = ActionStatus.UNSUPPORTED
+
+nexora_sky\tests\test_headless_ops.py:41: AssertionError
+_________________________ test_path_escape_is_blocked _________________________
+
+ctx = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...eradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_path_escape_is_blocked0\\profile\\tasks', meta={})
+
+    def test_path_escape_is_blocked(ctx):
+        r = ctx.computer.operate("WRITE_FILE", path="/etc/nexora_should_not_write", content="x")
+>       assert not r.ok
+E       AssertionError: assert not True
+E        +  where True = OperationResult(action='WRITE_FILE', status=<ActionStatus.VERIFIED: 'verified'>, ok=True, detail='wrote 1 chars', data...write'}, evidence={'path': '/etc/nexora_should_not_write'}, error=None, agent='computer', timestamp=1798136072.8244534).ok
+
+nexora_sky\tests\test_headless_ops.py:46: AssertionError
+____________ test_overwriting_existing_file_requires_confirmation _____________
+
+strict_ctx = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_overwriting_existing_file0\\profile\\tasks', meta={})
+tmp_path = WindowsPath('C:/Users/runneradmin/AppData/Local/Temp/pytest-of-runneradmin/pytest-0/test_overwriting_existing_file0')
+
+    def test_overwriting_existing_file_requires_confirmation(strict_ctx, tmp_path):
+        f = tmp_path / "keep.txt"
+        f.write_text("precious")
+        step = make_step("o", "computer", "WRITE_FILE", {"path": str(f), "content": "x"})
+        assert strict_ctx.security.check_step(step, strict_ctx).allowed is False
+        fresh = make_step("n", "computer", "WRITE_FILE", {"path": str(tmp_path / "new.txt"), "content": "x"})
+>       assert strict_ctx.security.check_step(fresh, strict_ctx).allowed is True
+E       AssertionError: assert False is True
+E        +  where False = Decision(allowed=False, reason='Target is inside a protected folder and requires confirmation', needs_confirmation=True, risk='high').allowed
+E        +    where Decision(allowed=False, reason='Target is inside a protected folder and requires confirmation', needs_confirmation=True, risk='high') = check_step(TaskStep(id='n', description='WRITE_FILE', agent='computer', tool='WRITE_FILE', args={'path': 'C:\\Users\\runneradmin\...ntent': 'x'}, status=<StepStatus.PENDING: 'pending'>, depends_on=[], attempts=0, max_attempts=3, result=None, notes=''), RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_overwriting_existing_file0\\profile\\tasks', meta={}))
+E        +      where check_step = <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADE1950>.check_step
+E        +        where <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADE1950> = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_overwriting_existing_file0\\profile\\tasks', meta={}).security
+
+nexora_sky\tests\test_security.py:17: AssertionError
+______________________ test_protected_folder_is_guarded _______________________
+
+strict_ctx = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_protected_folder_is_guard0\\profile\\tasks', meta={})
+
+    def test_protected_folder_is_guarded(strict_ctx):
+        import os
+        step = make_step("p", "computer", "WRITE_FILE",
+                         {"path": os.path.join(os.path.expanduser("~"), "x.txt"), "content": "a"})
+>       assert strict_ctx.security.check_step(step, strict_ctx).allowed is False
+E       AssertionError: assert True is False
+E        +  where True = Decision(allowed=True, reason='allowed', needs_confirmation=False, risk='low').allowed
+E        +    where Decision(allowed=True, reason='allowed', needs_confirmation=False, risk='low') = check_step(TaskStep(id='p', description='WRITE_FILE', agent='computer', tool='WRITE_FILE', args={'path': 'C:\\Users\\runneradmin\...ntent': 'a'}, status=<StepStatus.PENDING: 'pending'>, depends_on=[], attempts=0, max_attempts=3, result=None, notes=''), RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_protected_folder_is_guard0\\profile\\tasks', meta={}))
+E        +      where check_step = <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADEFE10>.check_step
+E        +        where <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADEFE10> = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_protected_folder_is_guard0\\profile\\tasks', meta={}).security
+
+nexora_sky\tests\test_security.py:35: AssertionError
+=========================== short test summary info ===========================
+FAILED nexora_sky/tests/test_headless_ops.py::test_gui_ops_are_unsupported_headless_not_faked - assert (<ActionStatus.FAILED: 'failed'> == <ActionStatus.UNSUPPORTED: 'unsupported'>)
+ +  where <ActionStatus.FAILED: 'failed'> = OperationResult(action='CLICK_ELEMENT', status=<ActionStatus.FAILED: 'failed'>, ok=False, detail="There are 64 element...riteria {'title_re': '.*', 'backend': 'win32', 'visible_only': False}", agent='computer', timestamp=1798136071.9192743).status
+ +  and   <ActionStatus.UNSUPPORTED: 'unsupported'> = ActionStatus.UNSUPPORTED
+FAILED nexora_sky/tests/test_headless_ops.py::test_path_escape_is_blocked - AssertionError: assert not True
+ +  where True = OperationResult(action='WRITE_FILE', status=<ActionStatus.VERIFIED: 'verified'>, ok=True, detail='wrote 1 chars', data...write'}, evidence={'path': '/etc/nexora_should_not_write'}, error=None, agent='computer', timestamp=1798136072.8244534).ok
+FAILED nexora_sky/tests/test_security.py::test_overwriting_existing_file_requires_confirmation - AssertionError: assert False is True
+ +  where False = Decision(allowed=False, reason='Target is inside a protected folder and requires confirmation', needs_confirmation=True, risk='high').allowed
+ +    where Decision(allowed=False, reason='Target is inside a protected folder and requires confirmation', needs_confirmation=True, risk='high') = check_step(TaskStep(id='n', description='WRITE_FILE', agent='computer', tool='WRITE_FILE', args={'path': 'C:\\Users\\runneradmin\...ntent': 'x'}, status=<StepStatus.PENDING: 'pending'>, depends_on=[], attempts=0, max_attempts=3, result=None, notes=''), RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_overwriting_existing_file0\\profile\\tasks', meta={}))
+ +      where check_step = <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADE1950>.check_step
+ +        where <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADE1950> = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_overwriting_existing_file0\\profile\\tasks', meta={}).security
+FAILED nexora_sky/tests/test_security.py::test_protected_folder_is_guarded - AssertionError: assert True is False
+ +  where True = Decision(allowed=True, reason='allowed', needs_confirmation=False, risk='low').allowed
+ +    where Decision(allowed=True, reason='allowed', needs_confirmation=False, risk='low') = check_step(TaskStep(id='p', description='WRITE_FILE', agent='computer', tool='WRITE_FILE', args={'path': 'C:\\Users\\runneradmin\...ntent': 'a'}, status=<StepStatus.PENDING: 'pending'>, depends_on=[], attempts=0, max_attempts=3, result=None, notes=''), RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_protected_folder_is_guard0\\profile\\tasks', meta={}))
+ +      where check_step = <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADEFE10>.check_step
+ +        where <nexora_sky.permissions.policy.SecurityPolicy object at 0x000002B05ADEFE10> = RuntimeContext(config=Config(profile_dir='C:\\Users\\runneradmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-...dmin\\AppData\\Local\\Temp\\pytest-of-runneradmin\\pytest-0\\test_protected_folder_is_guard0\\profile\\tasks', meta={}).security
