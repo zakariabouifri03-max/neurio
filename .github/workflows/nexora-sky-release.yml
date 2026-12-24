@@ -50,7 +50,10 @@ jobs:
           if (-not (Test-Path test-output.txt)) { "no output" | Out-File test-output.txt }
 
       - name: Build NEXORA-SKY.exe (PyInstaller)
-        run: python -m PyInstaller --noconfirm packaging/nexora_sky.spec
+        shell: pwsh
+        run: |
+          python -m PyInstaller --noconfirm --log-level INFO packaging/nexora_sky.spec 2>&1 | Tee-Object -FilePath pyinstaller.log
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
@@ -68,6 +71,16 @@ jobs:
           $p = Start-Process -FilePath "dist\NEXORA-SKY.exe" -ArgumentList "--help" -PassThru -Wait -NoNewWindow -RedirectStandardOutput smoke.txt
           Get-Content smoke.txt | Select-Object -First 3
           if ($p.ExitCode -ne 0) { throw "EXE exited with $($p.ExitCode)" }
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-logs
+          path: |
+            nexora_sky/pyinstaller.log
+            nexora_sky/test-output.txt
+            nexora_sky/test-result.txt
+          if-no-files-found: ignore
 
       - uses: actions/upload-artifact@v4
         with:
