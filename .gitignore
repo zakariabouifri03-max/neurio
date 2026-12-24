@@ -3,3 +3,10 @@ Thumbs.db
 *.log
 __pycache__/
 *.pyc
+
+# NEXORA SKY local build/runtime artifacts
+.venv/
+nexora_sky/build/
+nexora_sky/dist/
+*.spec.bak
+.pytest_cache/
