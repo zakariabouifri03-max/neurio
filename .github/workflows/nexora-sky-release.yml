@@ -120,8 +120,12 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="nexora-sky-${GITHUB_RUN_NUMBER}"
-          RESULT=$(cat out/test-result.txt 2>/dev/null || echo UNKNOWN)
-          gh release create "$TAG" out/NEXORA-SKY.exe out/NEXORA-SKY-Setup.exe out/test-output.txt \
+          RESULT=$(cat "$(find out -name test-result.txt | head -1)" 2>/dev/null || echo UNKNOWN)
+          EXE=$(find out -name NEXORA-SKY.exe | head -1)
+          SETUP=$(find out -name NEXORA-SKY-Setup.exe | head -1)
+          LOG=$(find out -name test-output.txt | head -1)
+          echo "EXE=$EXE SETUP=$SETUP LOG=$LOG RESULT=$RESULT"
+          gh release create "$TAG" "$EXE" "$SETUP" "$LOG" \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "NEXORA SKY build ${GITHUB_RUN_NUMBER}" \
             --notes "Built by GitHub Actions from commit ${GITHUB_SHA} on windows-latest. Unit/integration test result on Windows: ${RESULT} (excludes Notepad/Chrome/VS Code scenarios). Full pytest output attached as test-output.txt. Not yet verified on a desktop: real app control."
