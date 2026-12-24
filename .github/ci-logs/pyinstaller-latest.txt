@@ -1,1 +1,91 @@
-C:\hostedtoolcache\windows\Python\3.11.9\x64\python.exe: No module named PyInstaller
+219 INFO: PyInstaller: 6.22.3, contrib hooks: 2026.11
+219 INFO: Python: 3.11.9
+226 INFO: Platform: Windows-10-10.0.26100-SP0
+226 INFO: Python environment: C:\hostedtoolcache\windows\Python\3.11.9\x64
+229 INFO: Module search paths (PYTHONPATH):
+['D:\\a\\neurio\\neurio\\nexora_sky',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\python311.zip',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\DLLs',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\win32',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\win32\\lib',
+ 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\pythonwin',
+ 'D:\\a\\neurio\\neurio\\nexora_sky']
+428 INFO: checking Analysis
+428 INFO: Building Analysis because Analysis-00.toc is non existent
+428 INFO: Looking for Python shared library...
+428 INFO: Using Python shared library: C:\hostedtoolcache\windows\Python\3.11.9\x64\python311.dll
+428 INFO: Running Analysis Analysis-00.toc
+428 INFO: Target bytecode optimization level: 0
+430 INFO: Initializing module dependency graph...
+433 INFO: Initializing module graph hook caches...
+442 INFO: Analyzing modules for base_library.zip ...
+977 INFO: Processing standard module hook 'hook-heapq.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+1056 INFO: Processing standard module hook 'hook-encodings.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+1817 INFO: Processing standard module hook 'hook-math.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+2093 INFO: Processing standard module hook 'hook-pickle.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3136 INFO: Caching module dependency graph...
+3161 INFO: Analyzing D:\a\neurio\neurio\nexora_sky\run_nexora_sky.py
+3185 INFO: Processing standard module hook 'hook-platform.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3337 INFO: Processing standard module hook 'hook-psutil.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+3361 INFO: Processing standard module hook 'hook-_ctypes.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3414 INFO: Processing standard module hook 'hook-numpy.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+3574 INFO: Processing pre-safe-import-module hook 'hook-typing_extensions.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\pre_safe_import_module'
+3574 INFO: SetuptoolsInfo: initializing cached setuptools info...
+4578 INFO: Processing standard module hook 'hook-difflib.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+4710 INFO: Processing standard module hook 'hook-multiprocessing.util.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+4838 INFO: Processing standard module hook 'hook-xml.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5476 INFO: Processing standard module hook 'hook-sysconfig.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+5830 INFO: Processing standard module hook 'hook-webbrowser.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+6581 INFO: Processing standard module hook 'hook-sqlite3.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+6929 INFO: Processing standard module hook 'hook-PIL.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7152 INFO: Processing standard module hook 'hook-PIL.Image.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7340 INFO: Processing standard module hook 'hook-xml.etree.cElementTree.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7460 INFO: Processing standard module hook 'hook-PIL.ImageFilter.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+7576 INFO: Processing standard module hook 'hook-pythoncom.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+7624 INFO: Processing standard module hook 'hook-pywintypes.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+7745 INFO: Processing standard module hook 'hook-comtypes.client.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+8565 INFO: Processing pre-safe-import-module hook 'hook-win32com.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\pre_safe_import_module'
+8614 INFO: Processing standard module hook 'hook-win32com.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\stdhooks'
+8936 INFO: Analyzing hidden import 'PySide6.QtSvg'
+8936 ERROR: Hidden import 'PySide6.QtSvg' not found
+8936 INFO: Processing module hooks (post-graph stage)...
+9144 INFO: Processing standard module hook 'hook-PIL.SpiderImagePlugin.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks'
+9209 INFO: Performing binary vs. data reclassification (5 entries)
+9213 INFO: Looking for ctypes DLLs
+9524 INFO: Analyzing run-time hooks ...
+9528 INFO: Including run-time hook 'pyi_rth_inspect.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+9530 INFO: Including run-time hook 'pyi_rth_pkgutil.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+9530 INFO: Including run-time hook 'pyi_rth_multiprocessing.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\PyInstaller\\hooks\\rthooks'
+9532 INFO: Including run-time hook 'pyi_rth_pywintypes.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+9534 INFO: Including run-time hook 'pyi_rth_pythoncom.py' from 'C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\_pyinstaller_hooks_contrib\\rthooks'
+9542 INFO: Creating base_library.zip...
+9554 INFO: Looking for dynamic libraries
+C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\pywinauto\__init__.py:80: UserWarning: Revert to STA COM threading mode
+  warnings.warn("Revert to STA COM threading mode", UserWarning)
+10384 INFO: Extra DLL search directories (AddDllDirectory): ['C:\\hostedtoolcache\\windows\\Python\\3.11.9\\x64\\Lib\\site-packages\\numpy.libs']
+10384 INFO: Extra DLL search directories (PATH): []
+11277 INFO: Warnings written to D:\a\neurio\neurio\nexora_sky\build\nexora_sky\warn-nexora_sky.txt
+11317 INFO: Graph cross-reference written to D:\a\neurio\neurio\nexora_sky\build\nexora_sky\xref-nexora_sky.html
+11333 INFO: checking PYZ
+11335 INFO: Building PYZ because PYZ-00.toc is non existent
+11335 INFO: Building PYZ (ZlibArchive) D:\a\neurio\neurio\nexora_sky\build\nexora_sky\PYZ-00.pyz
+11832 INFO: Building PYZ (ZlibArchive) D:\a\neurio\neurio\nexora_sky\build\nexora_sky\PYZ-00.pyz completed successfully.
+11849 INFO: checking PKG
+11849 INFO: Building PKG because PKG-00.toc is non existent
+11849 INFO: Building PKG (CArchive) NEXORA-SKY.pkg
+18013 INFO: Building PKG (CArchive) NEXORA-SKY.pkg completed successfully.
+18015 INFO: Bootloader C:\hostedtoolcache\windows\Python\3.11.9\x64\Lib\site-packages\PyInstaller\bootloader\Windows-64bit-intel\runw.exe
+18015 INFO: checking EXE
+18015 INFO: Building EXE because EXE-00.toc is non existent
+18015 INFO: Building EXE from EXE-00.toc
+18015 INFO: Copying bootloader EXE to D:\a\neurio\neurio\nexora_sky\dist\NEXORA-SKY.exe
+18017 INFO: Copying icon to EXE
+18019 INFO: Copying 0 resources to EXE
+18019 INFO: Embedding manifest in EXE
+18021 INFO: Appending PKG archive to EXE
+18040 INFO: Fixing EXE headers
+18230 INFO: Building EXE from EXE-00.toc completed successfully.
+18232 INFO: Build complete! The results are available in: D:\a\neurio\neurio\nexora_sky\dist
