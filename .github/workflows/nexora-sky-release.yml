@@ -57,15 +57,19 @@ jobs:
 
       - name: Publish PyInstaller log to repo (on failure)
         if: failure()
-        shell: bash
+        shell: pwsh
+        working-directory: .
         run: |
-          mkdir -p .github/ci-logs
-          tail -c 400000 nexora_sky/pyinstaller.log > .github/ci-logs/pyinstaller-latest.log || echo "no log" > .github/ci-logs/pyinstaller-latest.log
+          New-Item -ItemType Directory -Force -Path .github/ci-logs | Out-Null
+          $src = "nexora_sky/pyinstaller.log"
+          if (Test-Path $src) { Copy-Item $src ".github/ci-logs/pyinstaller-latest.log" -Force }
+          else { "no pyinstaller.log was produced" | Out-File ".github/ci-logs/pyinstaller-latest.log" -Encoding utf8 }
           git config user.name "nexora-ci"
           git config user.email "ci@nexora.local"
           git add .github/ci-logs/pyinstaller-latest.log
-          git commit -m "CI: PyInstaller log for failed run ${GITHUB_RUN_NUMBER}" || true
-          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}" || true
+          git commit -m "CI: PyInstaller log for run $env:GITHUB_RUN_NUMBER"
+          git push origin "HEAD:refs/heads/$env:GITHUB_REF_NAME"
+          exit 0
 
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
