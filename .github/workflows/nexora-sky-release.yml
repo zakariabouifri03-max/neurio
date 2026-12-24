@@ -55,6 +55,18 @@ jobs:
           python -m PyInstaller --noconfirm --log-level INFO packaging/nexora_sky.spec 2>&1 | Tee-Object -FilePath pyinstaller.log
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
+      - name: Publish PyInstaller log to repo (on failure)
+        if: failure()
+        shell: bash
+        run: |
+          mkdir -p .github/ci-logs
+          tail -c 400000 nexora_sky/pyinstaller.log > .github/ci-logs/pyinstaller-latest.log || echo "no log" > .github/ci-logs/pyinstaller-latest.log
+          git config user.name "nexora-ci"
+          git config user.email "ci@nexora.local"
+          git add .github/ci-logs/pyinstaller-latest.log
+          git commit -m "CI: PyInstaller log for failed run ${GITHUB_RUN_NUMBER}" || true
+          git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}" || true
+
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
 
