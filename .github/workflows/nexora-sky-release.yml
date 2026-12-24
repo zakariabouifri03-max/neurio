@@ -23,10 +23,15 @@ jobs:
           python-version: "3.11"
 
       - name: Install dependencies
+        shell: pwsh
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[ui,dev]"
+          if ($LASTEXITCODE -ne 0) { throw "editable install failed" }
           pip install pyinstaller pywinauto comtypes pyautogui pywin32 mss psutil pyyaml pillow numpy
+          if ($LASTEXITCODE -ne 0) { throw "dependency install failed" }
+          python -c "import pytest, PyInstaller, PySide6; print('deps ok')"
+          if ($LASTEXITCODE -ne 0) { throw "dependency import check failed" }
 
       - name: Run tests (Linux-compatible suite)
         id: tests

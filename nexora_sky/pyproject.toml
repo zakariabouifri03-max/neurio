@@ -47,26 +47,8 @@ dev = [
 [project.scripts]
 nexora-sky = "nexora_sky.cli:main"
 
-[tool.setuptools]
-packages = [
-    "nexora_sky",
-    "nexora_sky.core",
-    "nexora_sky.orchestrator",
-    "nexora_sky.agents",
-    "nexora_sky.models",
-    "nexora_sky.models.backends",
-    "nexora_sky.memory",
-    "nexora_sky.skills",
-    "nexora_sky.skills.builtin",
-    "nexora_sky.perception",
-    "nexora_sky.automation",
-    "nexora_sky.monitoring",
-    "nexora_sky.permissions",
-    "nexora_sky.configuration",
-    "nexora_sky.desktop",
-    "nexora_sky.desktop.widgets",
-    "nexora_sky.tests",
-]
+[tool.setuptools.packages.find]
+include = ["nexora_sky", "nexora_sky.*"]
 
 [tool.pytest.ini_options]
 testpaths = ["nexora_sky/tests"]

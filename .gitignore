@@ -10,3 +10,4 @@ nexora_sky/build/
 nexora_sky/dist/
 *.spec.bak
 .pytest_cache/
+*.egg-info/
