@@ -20,7 +20,7 @@ UninstallDisplayIcon={app}\NEXORA-SKY.exe
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"
 
 [Files]
-Source: "..\dist\NEXORA-SKY\NEXORA-SKY.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\dist\NEXORA-SKY.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\LICENSE*"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist
 
 [Icons]
