@@ -9,6 +9,7 @@ def test_destructive_action_requires_confirmation(strict_ctx, tmp_path):
 
 
 def test_overwriting_existing_file_requires_confirmation(strict_ctx, tmp_path):
+    strict_ctx.config.protected_folders = []  # isolate the overwrite rule from the folder guard
     f = tmp_path / "keep.txt"
     f.write_text("precious")
     step = make_step("o", "computer", "WRITE_FILE", {"path": str(f), "content": "x"})
@@ -31,5 +32,5 @@ def test_injection_scan_flags_instructions_in_content(ctx):
 def test_protected_folder_is_guarded(strict_ctx):
     import os
     step = make_step("p", "computer", "WRITE_FILE",
-                     {"path": os.path.join(os.path.expanduser("~"), "x.txt"), "content": "a"})
+                     {"path": os.path.join(os.path.expanduser("~"), "Documents", "x.txt"), "content": "a"})
     assert strict_ctx.security.check_step(step, strict_ctx).allowed is False

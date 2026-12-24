@@ -49,6 +49,7 @@ Runtime data (config, memory DB, logs, sandbox) lives in the profile directory:
 
 ## Safety
 
+- Writes to operating-system folders (`/etc`, `/usr`, `C:\Windows`, `Program Files`, …) are hard-denied.
 - Destructive operations (delete, overwrite an existing file, run a command) require
   confirmation unless auto-approval is explicitly enabled (testing only).
 - Writes into protected folders (Documents, Pictures, Desktop, AppData on Windows) require confirmation.

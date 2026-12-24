@@ -35,12 +35,22 @@ def test_clipboard_roundtrip(ctx):
 
 
 def test_gui_ops_are_unsupported_headless_not_faked(ctx):
-    if ctx.computer.platform_name == "Windows":
-        return
+    import platform
+    if platform.system() == "Windows":
+        return  # Windows uses the real UI Automation backend (tested in Windows scenarios)
     r = ctx.computer.operate("CLICK_ELEMENT", name="OK")
     assert r.status == ActionStatus.UNSUPPORTED and not r.ok
 
 
-def test_path_escape_is_blocked(ctx):
-    r = ctx.computer.operate("WRITE_FILE", path="/etc/nexora_should_not_write", content="x")
-    assert not r.ok
+def test_system_folder_write_denied_by_policy(strict_ctx):
+    # The backend accepts absolute paths (the user's real folders must be reachable),
+    # so the guard is the security policy: system folders are denied outright.
+    from nexora_sky.core.types import TaskStep
+    from nexora_sky.permissions.policy import is_system_path
+    import os
+    target = os.path.join(os.environ.get("SystemRoot", "/etc"), "nexora_should_not_write.txt")
+    assert is_system_path(target)
+    step = TaskStep(id="sys", description="w", agent="computer", tool="WRITE_FILE",
+                    args={"path": target, "content": "x"})
+    d = strict_ctx.security.check_step(step, strict_ctx)
+    assert d.allowed is False and d.needs_confirmation is False

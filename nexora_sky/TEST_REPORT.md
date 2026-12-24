@@ -30,6 +30,14 @@ Note: scenarios B, C, G operate inside the headless sandbox folder
 (`<profile>/sandbox`), not the real `Documents` folder; on Windows the Windows backend
 targets the real folder.
 
+## Windows CI run (GitHub Actions, windows-latest)
+The first Windows run exposed a real gap: writes to absolute paths such as `C:\etc` succeeded
+because the backend does not confine absolute paths and the runner account is an administrator.
+Fixed by a hard deny for operating-system folders in `SecurityPolicy`
+(`test_system_folder_write_denied_by_policy`). Other Windows-only failures were test assumptions
+(the pytest temp folder lies inside the protected AppData folder; the GUI test checked the wrong
+platform string) and were corrected in the tests.
+
 ## Other suites
 - `test_core.py` — step result serialization, state machine legality, dependency
   graph, config defaults, event bus.

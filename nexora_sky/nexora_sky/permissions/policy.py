@@ -33,6 +33,32 @@ class Decision:
     risk: str = "low"  # low | medium | high
 
 
+_POSIX_SYSTEM_ROOTS = ["/etc", "/usr", "/bin", "/sbin", "/boot", "/sys", "/proc", "/dev", "/lib", "/lib64"]
+
+
+def system_roots() -> List[str]:
+    """Locations the agent may never write to, regardless of confirmation."""
+    roots = list(_POSIX_SYSTEM_ROOTS)
+    if os.name == "nt":
+        for var in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData"):
+            v = os.environ.get(var)
+            if v:
+                roots.append(v)
+    return roots
+
+
+def is_system_path(path: str) -> bool:
+    """True if ``path`` lies inside a protected operating-system location."""
+    if not path:
+        return False
+    target = os.path.normcase(os.path.abspath(os.path.expanduser(str(path))))
+    for root in system_roots():
+        r = os.path.normcase(os.path.abspath(root))
+        if target == r or target.startswith(r.rstrip(os.sep) + os.sep):
+            return True
+    return False
+
+
 class SecurityPolicy:
     def __init__(self, config=None) -> None:
         self.config = config
@@ -71,6 +97,12 @@ class SecurityPolicy:
 
     def check_step(self, step: TaskStep, ctx=None) -> Decision:
         risk = self._risk_for(step)
+
+        # hard deny: operating-system folders are never writable by the agent
+        target = step.args.get("path") or step.args.get("location") or ""
+        if step.tool in {"WRITE_FILE", "CREATE_FOLDER", "DELETE_FILE", "DELETE_FOLDER",
+                         "MOVE_FILE", "OVERWRITE_FILE"} and is_system_path(str(target)):
+            return Decision(False, "Operating-system folder: writes are not permitted", False, "high")
         destructive = step.tool in DESTRUCTIVE_TOOLS or self._is_overwrite(step)
         mutating = destructive or step.tool in {"WRITE_FILE", "CREATE_FOLDER"}
 

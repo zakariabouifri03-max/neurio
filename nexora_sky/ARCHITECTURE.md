@@ -40,8 +40,11 @@ Memory records; Security enforces policy.
 ## Computer control (automation/)
 `ComputerControl.operate(ACTION, **args)` dispatches to the platform backend:
 - `HeadlessBackend` (Linux/macOS, and the test environment): file, process, clipboard
-  and screenshot operations, all confined to the sandbox root. GUI operations return
-  `UNSUPPORTED`.
+  and screenshot operations. Relative paths resolve under the sandbox root; absolute paths
+  are accepted (the user's own folders must be reachable). GUI operations return
+  `UNSUPPORTED`. The backend does NOT confine paths: confinement is enforced by
+  `SecurityPolicy`, which hard-denies writes to operating-system folders and requires
+  confirmation for protected folders and overwrites.
 - `WindowsBackend` (Windows): pywinauto UI Automation for element find/click/type,
   pyautogui for mouse/keyboard, win32gui for windows, mss for screenshots. Windows-only
   imports are lazy. **Not yet verified on a Windows desktop.**
