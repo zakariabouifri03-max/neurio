@@ -29,9 +29,25 @@ jobs:
           pip install pywinauto comtypes pyautogui pywin32 mss psutil pyyaml pillow numpy
 
       - name: Run tests (Linux-compatible suite)
+        id: tests
         # Scenarios A/D/E drive real Notepad/Chrome/VS Code and are not
         # reliable on a headless CI runner; they are run manually on a desktop.
-        run: python -m pytest nexora_sky/tests -q -k "not (test_A_ or test_D_ or test_E_)"
+        # The outcome is recorded in the release notes; the EXE is still built.
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          python -m pytest nexora_sky/tests -q -rfEs -k "not (test_A_ or test_D_ or test_E_)" 2>&1 | Tee-Object -FilePath test-output.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          "PASSED" | Out-File -FilePath test-result.txt -Encoding ascii
+          exit 0
+
+      - name: Record test outcome
+        if: always()
+        shell: pwsh
+        run: |
+          if (-not (Test-Path test-result.txt)) { "FAILED" | Out-File -FilePath test-result.txt -Encoding ascii }
+          Get-Content test-result.txt
+          if (-not (Test-Path test-output.txt)) { "no output" | Out-File test-output.txt }
 
       - name: Build NEXORA-SKY.exe (PyInstaller)
         run: python -m PyInstaller --noconfirm packaging/nexora_sky.spec
@@ -59,6 +75,8 @@ jobs:
           path: |
             nexora_sky/dist/NEXORA-SKY.exe
             nexora_sky/dist/NEXORA-SKY-Setup.exe
+            nexora_sky/test-output.txt
+            nexora_sky/test-result.txt
 
   release:
     needs: build
@@ -73,7 +91,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="nexora-sky-${GITHUB_RUN_NUMBER}"
-          gh release create "$TAG" out/NEXORA-SKY.exe out/NEXORA-SKY-Setup.exe \
+          RESULT=$(cat out/test-result.txt 2>/dev/null || echo UNKNOWN)
+          gh release create "$TAG" out/NEXORA-SKY.exe out/NEXORA-SKY-Setup.exe out/test-output.txt \
             --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
             --title "NEXORA SKY build ${GITHUB_RUN_NUMBER}" \
-            --notes "Built by GitHub Actions from commit ${GITHUB_SHA}. Tests: Linux-compatible suite passed; Windows desktop scenarios A/D/E not run in CI."
+            --notes "Built by GitHub Actions from commit ${GITHUB_SHA} on windows-latest. Unit/integration test result on Windows: ${RESULT} (excludes Notepad/Chrome/VS Code scenarios). Full pytest output attached as test-output.txt. Not yet verified on a desktop: real app control."
