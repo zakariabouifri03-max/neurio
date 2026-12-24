@@ -1,0 +1,24 @@
+# NEXORA AI — Backend dependencies (Python 3.10+)
+# Core API
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+pydantic>=2.8,<3.0
+httpx>=0.27,<1.0
+python-multipart>=0.0.9
+psutil>=6.0
+
+# Local GGUF inference engine (CPU + optional CUDA/Metal builds)
+llama-cpp-python>=0.3.0
+
+# Bundled real, open-weight instruction model (SmolLM2-135M-Instruct, Q4_1, Apache-2.0)
+# Provides a genuine out-of-the-box CPU model. Larger GGUFs can be dropped into data/models/.
+llm-smollm2>=0.1.2
+
+# Testing
+pytest>=8.0
+
+# Optional: from-scratch training of NEXORA Mini (PyTorch CPU + SentencePiece)
+# Both are already installed in this environment; remove these two lines if you
+# only want GGUF/Ollama inference and do not wish to train a model locally.
+torch>=2.2
+sentencepiece>=0.2

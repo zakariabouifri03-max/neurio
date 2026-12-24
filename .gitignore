@@ -3,3 +3,10 @@ Thumbs.db
 *.log
 __pycache__/
 *.pyc
+
+# NEXORA AI local runtime data (SQLite DB, models, sandbox files, uploads)
+nexora/data/
+nexora/.venv/
+nexora/frontend/node_modules/
+nexora/frontend/dist/
+nexora/backend/tests/_testdata/

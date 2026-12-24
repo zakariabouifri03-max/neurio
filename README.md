@@ -1,3 +1,17 @@
+# ✨ NEXORA AI (branch `arena/0e6bd55d-neurio`)
+
+**Your Intelligence. Your Creation. Your AI.**
+
+This branch adds **NEXORA AI**, a complete local-first AI platform in [`nexora/`](nexora/README.md) — advanced chat, coding workspace, autonomous agent with approval gate, local quantized GGUF model (`SmolLM2-135M-Instruct`), BM25 retrieval, evaluation harness, and a premium dark React interface. The existing Bash Baqi Racing game below is preserved untouched.
+
+```bash
+cd nexora && ./start.sh     # → http://localhost:8787
+```
+
+See [`nexora/README.md`](nexora/README.md) for architecture, hardware assessment, model installation and tests, and [`nexora/ROADMAP.md`](nexora/ROADMAP.md) for phase status.
+
+---
+
 # 🏁 Bash Baqi Racing
 
 لعبة سباق كارت ثلاثية الأبعاد كاملة بالمتصفح — سيارات باغي على الشاطئ، متجر، بطولة، وخرائط عشوائية!
