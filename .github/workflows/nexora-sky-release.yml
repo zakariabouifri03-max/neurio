@@ -55,19 +55,19 @@ jobs:
           python -m PyInstaller --noconfirm --log-level INFO packaging/nexora_sky.spec 2>&1 | Tee-Object -FilePath pyinstaller.log
           if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 
-      - name: Publish PyInstaller log to repo (on failure)
-        if: failure()
+      - name: Publish build and test logs to repo (always)
+        if: always()
         shell: pwsh
         working-directory: .
         run: |
           New-Item -ItemType Directory -Force -Path .github/ci-logs | Out-Null
-          $src = "nexora_sky/pyinstaller.log"
-          if (Test-Path $src) { Copy-Item $src ".github/ci-logs/pyinstaller-latest.txt" -Force }
-          else { "no pyinstaller.log was produced" | Out-File ".github/ci-logs/pyinstaller-latest.txt" -Encoding utf8 }
+          if (Test-Path "nexora_sky/pyinstaller.log") { Copy-Item "nexora_sky/pyinstaller.log" ".github/ci-logs/pyinstaller-latest.txt" -Force }
+          if (Test-Path "nexora_sky/test-output.txt") { Copy-Item "nexora_sky/test-output.txt" ".github/ci-logs/tests-latest.txt" -Force }
+          if (Test-Path "nexora_sky/test-result.txt") { Copy-Item "nexora_sky/test-result.txt" ".github/ci-logs/tests-result.txt" -Force }
           git config user.name "nexora-ci"
           git config user.email "ci@nexora.local"
-          git add .github/ci-logs/pyinstaller-latest.txt
-          git commit -m "CI: PyInstaller log for run $env:GITHUB_RUN_NUMBER"
+          git add .github/ci-logs
+          git commit -m "CI: logs for run $env:GITHUB_RUN_NUMBER"
           git push origin "HEAD:refs/heads/$env:GITHUB_REF_NAME"
           exit 0
 
