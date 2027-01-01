@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>⛏️ Minecraft Realistic — Physics Survival</title>
+<meta name="description" content="Minecraft Realistic: a 3D voxel survival sandbox with collapsing walls, TNT demolition, debris physics, dynamic weather and procedural realistic textures. Playable offline in the browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>">
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.js"
+  }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="err"></div>
+
+<!-- ══════════════ HUD ══════════════ -->
+<div id="hud">
+  <div id="crosshair">+</div>
+  <div id="hudTop">
+    <div id="info">📍 …</div>
+    <div class="hudBtns">
+      <span id="timeIcon" title="Time of day">☀️</span>
+      <button id="btnWeather" title="Cycle weather (R)">🌤️</button>
+      <button id="btnTime" title="Time of day (T)">🕐</button>
+      <button id="btnFly" title="Fly (F)">🕊️</button>
+      <button id="btnInv" title="Inventory (I)">🎒</button>
+      <button id="btnMenuTop" title="Pause (Esc)">⏸</button>
+    </div>
+  </div>
+  <div id="blockName"></div>
+
+  <div id="bottomHud">
+    <div id="survivalRow">
+      <div id="hearts"></div>
+      <div id="modeLabel">SURVIVAL</div>
+    </div>
+    <div id="hotbar"></div>
+  </div>
+
+  <div id="hint">Knock out the bottom of a wall = it collapses · TNT = hit it · E = grab debris · R = weather</div>
+</div>
+
+<!-- touch controls -->
+<div id="touch">
+  <div id="joy"><div id="joyKnob"></div></div>
+  <div class="touchBtns">
+    <button id="btnBreak" class="tbtn">⛏️</button>
+    <button id="btnPlace" class="tbtn">🧱</button>
+    <button id="btnJump" class="tbtn">⬆️</button>
+    <button id="btnGrab" class="tbtn small">✋</button>
+    <button id="btnWeatherT" class="tbtn small">🌧️</button>
+    <button id="btnFlyT" class="tbtn small">🕊️</button>
+  </div>
+</div>
+
+<!-- ══════════════ TITLE SCREEN ══════════════ -->
+<div id="menu">
+  <div class="menuCard">
+    <div class="logo">MINECRAFT <span>REALISTIC</span></div>
+    <div class="tagline">Physics survival · collapsing walls · TNT demolition · dynamic weather</div>
+
+    <button id="btnPlay">▶ &nbsp;PLAY SURVIVAL</button>
+    <div id="loadTip">⏳ Generating world…</div>
+
+    <div class="menuRow">
+      <label>🌱 World Seed
+        <input id="seedInput" type="text" maxlength="24" spellcheck="false">
+      </label>
+      <label>🎨 Graphics
+        <select id="qualitySel">
+          <option value="low">⚡ Fast (mobile)</option>
+          <option value="med">✨ Balanced</option>
+          <option value="high">💎 Ultra realistic</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="controls">
+      <span><b>WASD</b> Move</span><span><b>Mouse</b> Look</span>
+      <span><b>Left click</b> Break / hit TNT</span><span><b>Right click</b> Place / use</span>
+      <span><b>Space</b> Jump / swim</span><span><b>Shift</b> Sprint</span>
+      <span><b>1–9</b> Select item</span><span><b>E</b> Grab debris</span>
+      <span><b>R</b> Weather</span><span><b>T</b> Time</span>
+      <span><b>I</b> Inventory</span><span><b>F</b> Fly</span>
+      <span class="wide">💣 <b>Tip:</b> knock out the bottom of a wall and watch it collapse. Hit TNT to blow it up, then press E to pick up the debris.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ INVENTORY ══════════════ -->
+<div id="inventory">
+  <div class="panel">
+    <div class="panelHead"><h2>🎒 Inventory — Blocks &amp; Tools</h2><button id="btnInvClose">✖</button></div>
+    <p class="hint">Click an item to put it in the selected hotbar slot.</p>
+    <div id="invGrid"></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAUSE ══════════════ -->
+<div id="pause">
+  <div class="panel small">
+    <h2>⏸ Paused</h2>
+    <p class="hint">🌱 Seed: <b id="pauseSeed"></b> · Your world saves automatically 💾</p>
+    <div class="pauseBtns">
+      <button id="btnResume" class="big">▶ Resume</button>
+      <button id="btnFly2" class="big ghost">🕊️ Toggle Fly</button>
+      <button id="btnNewWorld" class="big ghost">🎲 New World (random seed)</button>
+      <button id="btnResetWorld" class="big danger">🗑️ Reset World</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<script type="module" src="src/game.js"></script>
+<script>
+addEventListener('error', (e) => {
+  const el = document.getElementById('err');
+  el.style.display = 'block';
+  el.textContent = '⚠️ ' + (e.message || e.error || 'error') + ' — reload the page';
+});
+</script>
+</body>
+</html>
