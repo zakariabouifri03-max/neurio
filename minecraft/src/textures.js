@@ -245,35 +245,14 @@ export function buildAtlas() {
   ore(TILE.GOLD_ORE, ['#f5d04a', '#fff0a8'], 71);
   ore(TILE.COAL_ORE, ['#2e2e2e', '#555'], 73);
   {
-    // Realistic dark-faceted explosive crate (bold charcoal / bone-white facets)
-    const paintFacet = (tile, seed) => {
-      const [ox, oy] = origin(tile);
-      const R = rng(seed);
-      ctx.fillStyle = '#1c1c1e'; ctx.fillRect(ox, oy, S, S);
-      const palette = ['#111214', '#25262a', '#38393e', '#6b6a68', '#bfb9ac', '#e6dfd0'];
-      for (let row = 0; row < 4; row++) for (let col = 0; col < 4; col++) {
-        const x = ox + col * 16, y = oy + row * 16;
-        const c = palette[Math.floor(R() * palette.length)];
-        ctx.fillStyle = c;
-        ctx.beginPath();
-        ctx.moveTo(x, y + (R() < 0.5 ? 0 : 5));
-        ctx.lineTo(x + 16, y + (R() < 0.5 ? 3 : 0));
-        ctx.lineTo(x + 16 - (R() * 5), y + 16);
-        ctx.lineTo(x + (R() * 5), y + 16 - (R() * 4));
-        ctx.closePath(); ctx.fill();
-      }
-      ctx.strokeStyle = 'rgba(10,10,12,.72)'; ctx.lineWidth = 1.4;
-      ctx.strokeRect(ox + 0.7, oy + 0.7, S - 1.4, S - 1.4);
-      grain(tile, '#000000', 0.06);
-    };
-    paintFacet(TILE.TNT_SIDE, 81);
-    paintFacet(TILE.TNT_TOP, 83);
+    grain(TILE.TNT_SIDE, '#d63c22', 0.1);
     const [ox, oy] = origin(TILE.TNT_SIDE);
-    ctx.fillStyle = 'rgba(190,40,28,.9)'; ctx.fillRect(ox + 3, oy + 26, S - 6, 12);
-    ctx.fillStyle = '#f2ece0'; ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-    ctx.fillText('TNT', ox + S / 2, oy + 35);
+    ctx.fillStyle = '#e8ddc8'; ctx.fillRect(ox, oy + 20, S, 24);
+    ctx.fillStyle = '#2b2b2b'; ctx.font = `bold 19px monospace`; ctx.textAlign = 'center';
+    ctx.fillText('TNT', ox + S / 2, oy + 39);
+    grain(TILE.TNT_TOP, '#d63c22', 0.1);
     const [tx, ty] = origin(TILE.TNT_TOP);
-    ctx.fillStyle = '#141416'; ctx.fillRect(tx + S / 2 - 6, ty + S / 2 - 6, 12, 12);
+    ctx.fillStyle = '#2b2b2b'; ctx.fillRect(tx + S / 2 - 6, ty + S / 2 - 6, 12, 12); // fuse
   }
   {
     grain(TILE.PUMPKIN_SIDE, '#d9821e', 0.09);

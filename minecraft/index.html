@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>⛏️ Minecraft Realistic — Physics Survival</title>
-<meta name="description" content="Minecraft Realistic: a 3D voxel survival sandbox with collapsing walls, TNT demolition, debris physics, dynamic weather and procedural realistic textures. Playable offline in the browser.">
+<title>⛏️ neurio Craft — Minecraft 3D Realistic</title>
+<meta name="description" content="Lo3ba Minecraft 3D wa9i3iya f l-moutasaffih: 3alam kbiiiir, bni w kesser, nhar w lil, hayawanat w TNT!">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛏️</text></svg>">
 <link rel="stylesheet" href="src/style.css">
 <script type="importmap">
 {
   "imports": {
-    "three": "./vendor/three.module.js"
+    "three": "../vendor/three.module.js"
   }
 }
 </script>
@@ -25,25 +25,15 @@
   <div id="hudTop">
     <div id="info">📍 …</div>
     <div class="hudBtns">
-      <span id="timeIcon" title="Time of day">☀️</span>
-      <button id="btnWeather" title="Cycle weather (R)">🌤️</button>
-      <button id="btnTime" title="Time of day (T)">🕐</button>
-      <button id="btnFly" title="Fly (F)">🕊️</button>
-      <button id="btnInv" title="Inventory (I)">🎒</button>
+      <span id="timeIcon" title="L-wa9t">☀️</span>
+      <button id="btnTime" title="Beddel l-wa9t (T)">🕐</button>
+      <button id="btnFly" title="Fly mode (F)">🕊️</button>
+      <button id="btnInv" title="L-makhzon (E)">🎒</button>
       <button id="btnMenuTop" title="Pause (Esc)">⏸</button>
     </div>
   </div>
   <div id="blockName"></div>
-
-  <div id="bottomHud">
-    <div id="survivalRow">
-      <div id="hearts"></div>
-      <div id="modeLabel">SURVIVAL</div>
-    </div>
-    <div id="hotbar"></div>
-  </div>
-
-  <div id="hint">Knock out the bottom of a wall = it collapses · TNT = hit it · E = grab debris · R = weather</div>
+  <div id="hotbar"></div>
 </div>
 
 <!-- touch controls -->
@@ -53,8 +43,6 @@
     <button id="btnBreak" class="tbtn">⛏️</button>
     <button id="btnPlace" class="tbtn">🧱</button>
     <button id="btnJump" class="tbtn">⬆️</button>
-    <button id="btnGrab" class="tbtn small">✋</button>
-    <button id="btnWeatherT" class="tbtn small">🌧️</button>
     <button id="btnFlyT" class="tbtn small">🕊️</button>
   </div>
 </div>
@@ -62,33 +50,32 @@
 <!-- ══════════════ TITLE SCREEN ══════════════ -->
 <div id="menu">
   <div class="menuCard">
-    <div class="logo">MINECRAFT <span>REALISTIC</span></div>
-    <div class="tagline">Physics survival · collapsing walls · TNT demolition · dynamic weather</div>
+    <div class="logo">⛏️ NEURIO <span>CRAFT</span></div>
+    <div class="tagline">Minecraft 3D <b>Realistic</b> f l-moutasaffih — عالم مكعبات واقعي 🌍</div>
 
-    <button id="btnPlay">▶ &nbsp;PLAY SURVIVAL</button>
-    <div id="loadTip">⏳ Generating world…</div>
+    <button id="btnPlay">▶ &nbsp;EL3EB — العب دابا!</button>
+    <div id="loadTip">⏳ Kan-3ammer l-3alam…</div>
 
     <div class="menuRow">
-      <label>🌱 World Seed
+      <label>🌱 Seed dyal l-3alam
         <input id="seedInput" type="text" maxlength="24" spellcheck="false">
       </label>
       <label>🎨 Graphics
         <select id="qualitySel">
-          <option value="low">⚡ Fast (mobile)</option>
-          <option value="med">✨ Balanced</option>
+          <option value="low">⚡ Sari3 (mobile)</option>
+          <option value="med">✨ Zwina (balanced)</option>
           <option value="high">💎 Ultra realistic</option>
         </select>
       </label>
     </div>
 
     <div class="controls">
-      <span><b>WASD</b> Move</span><span><b>Mouse</b> Look</span>
-      <span><b>Left click</b> Break / hit TNT</span><span><b>Right click</b> Place / use</span>
-      <span><b>Space</b> Jump / swim</span><span><b>Shift</b> Sprint</span>
-      <span><b>1–9</b> Select item</span><span><b>E</b> Grab debris</span>
-      <span><b>R</b> Weather</span><span><b>T</b> Time</span>
-      <span><b>I</b> Inventory</span><span><b>F</b> Fly</span>
-      <span class="wide">💣 <b>Tip:</b> knock out the bottom of a wall and watch it collapse. Hit TNT to blow it up, then press E to pick up the debris.</span>
+      <span><b>WASD</b> تحرك</span><span>🖱️ <b>Souris</b> شوف</span>
+      <span><b>Clic gauche</b> كسّر ⛏️</span><span><b>Clic droit</b> بني 🧱</span>
+      <span><b>Space</b> نقّز</span><span><b>Shift</b> جري 🏃</span>
+      <span><b>F</b> طير 🕊️</span><span><b>E</b> المخزون 🎒</span>
+      <span><b>1–9</b> / 🖱️ wheel بدّل البلوك</span><span><b>T</b> نهار/غروب/ليل 🌗</span>
+      <span class="wide">💣 <b>Astuce:</b> كسّر TNT باش يتفرقع! · 📱 F tilifoun: joystick + boutons</span>
     </div>
   </div>
 </div>
@@ -96,8 +83,8 @@
 <!-- ══════════════ INVENTORY ══════════════ -->
 <div id="inventory">
   <div class="panel">
-    <div class="panelHead"><h2>🎒 Inventory — Blocks &amp; Tools</h2><button id="btnInvClose">✖</button></div>
-    <p class="hint">Click an item to put it in the selected hotbar slot.</p>
+    <div class="panelHead"><h2>🎒 L-Makhzon — المخزون الإبداعي</h2><button id="btnInvClose">✖</button></div>
+    <p class="hint">Klik 3la ay block bash y-t7at f slot li mkhtar f l-hotbar 👇</p>
     <div id="invGrid"></div>
   </div>
 </div>
@@ -105,24 +92,25 @@
 <!-- ══════════════ PAUSE ══════════════ -->
 <div id="pause">
   <div class="panel small">
-    <h2>⏸ Paused</h2>
-    <p class="hint">🌱 Seed: <b id="pauseSeed"></b> · Your world saves automatically 💾</p>
+    <h2>⏸ Pause — توقف</h2>
+    <p class="hint">🌱 Seed: <b id="pauseSeed"></b> · L-3alam dyalek kayt-7fed automatiquement 💾</p>
     <div class="pauseBtns">
-      <button id="btnResume" class="big">▶ Resume</button>
-      <button id="btnFly2" class="big ghost">🕊️ Toggle Fly</button>
-      <button id="btnNewWorld" class="big ghost">🎲 New World (random seed)</button>
-      <button id="btnResetWorld" class="big danger">🗑️ Reset World</button>
+      <button id="btnResume" class="big">▶ Kemmel l-la3b</button>
+      <button id="btnFly2" class="big ghost">🕊️ Fly mode on/off</button>
+      <button id="btnNewWorld" class="big ghost">🎲 3alam jdid (seed 3achwa2i)</button>
+      <button id="btnResetWorld" class="big danger">🗑️ Mse7 l-bina2 dyali w bda men jdid</button>
     </div>
   </div>
 </div>
 
 <div id="toast"></div>
+
 <script type="module" src="src/game.js"></script>
 <script>
 addEventListener('error', (e) => {
   const el = document.getElementById('err');
   el.style.display = 'block';
-  el.textContent = '⚠️ ' + (e.message || e.error || 'error') + ' — reload the page';
+  el.textContent = '⚠️ ' + (e.message || e.error || 'error') + ' — refrechi la page';
 });
 </script>
 </body>
